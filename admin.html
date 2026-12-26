@@ -690,7 +690,7 @@ const TURNO_MAÑANA_CORTE = 14 * 60 + 30
 const TURNO_TARDE_CORTE  = 22 * 60 + 30
 
 function buildAsistFiltros() {
-  const personas = [['todos','Todos'], ['Melanie','Melanie'], ['Daniela','Daniela'], ['Daniel','Daniel'], ['Izchel','Izchel']]
+  const personas = [['todos','Todos'], ['Jhocelin','Jhocelin'], ['Izchel','Izchel']]
   document.getElementById('asist-persona-row').innerHTML = personas.map(([v,l]) =>
     `<button class="filter-btn${v==='todos'?' active':''}" onclick="setAsistPersona('${v}',this)">${l}</button>`
   ).join('')
@@ -898,7 +898,7 @@ async function renderAsistencia() {
   }
 
   let html = ''
-  const nombreOrden = ['Melanie','Daniela','Daniel','Izchel']
+  const nombreOrden = ['Jhocelin','Izchel']
   const nombresOrdenados = [...nombreOrden.filter(n => porPersona[n]), ...Object.keys(porPersona).filter(n => !nombreOrden.includes(n))]
 
   nombresOrdenados.forEach(nombre => {
@@ -1444,7 +1444,7 @@ async function renderCalibraciones() {
   })
 
   let html = ''
-  const orden = ['Melanie','Daniela','Daniel','Izchel']
+  const orden = ['Jhocelin','Izchel']
   const nombres = [...orden.filter(n=>porPersona[n]), ...Object.keys(porPersona).filter(n=>!orden.includes(n))]
 
   nombres.forEach(nombre => {
@@ -1483,7 +1483,7 @@ const HOR_SB_H = { 'apikey': _adminSbKey, 'Authorization': 'Bearer ' + _adminSbK
 const SHIFT_LABELS = { mañana:'Mañana', tarde:'Tarde', descanso:'Descanso' }
 const SHIFT_HOURS  = { mañana:'6:30–14:30', tarde:'14:15–22:15', descanso:'Día libre' }
 const DIAS_SEMANA  = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
-const EMPLEADAS    = ['Melanie','Daniela','Daniel','Izchel']
+const EMPLEADAS    = ['Jhocelin','Izchel']
 
 let horYear, horMonth, horEmpIds = {}, horDayData = {}, horAssigning = null
 
