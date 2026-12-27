@@ -10,14 +10,14 @@ body { background: #0e0e0e; color: #f0ede8; font-family: -apple-system, BlinkMac
 
 header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #1e1e1e; }
 .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.menu-btn { display: inline-flex; align-items: center; padding: 8px 14px; background: #1a1600; border: 1px solid #f5c842; border-radius: 10px; color: #f5c842; font-size: 13px; font-weight: 700; text-decoration: none; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
+.menu-btn { display: inline-flex; align-items: center; padding: 8px 14px; background: #1a1814; border: 1px solid #d9cbb2; border-radius: 10px; color: #d9cbb2; font-size: 13px; font-weight: 700; text-decoration: none; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
 .logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
-.logo span { color: #f5c842; }
+.logo span { color: #d9cbb2; }
 
 .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { flex-shrink: 0; padding: 10px 16px; font-size: 13px; color: #555; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
-.tab.active { color: #f5c842; border-bottom-color: #f5c842; font-weight: 600; }
+.tab.active { color: #d9cbb2; border-bottom-color: #d9cbb2; font-weight: 600; }
 
 .panel { display: none; padding: 14px 16px 80px; }
 .panel.active { display: block; }
@@ -27,7 +27,7 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
 /* Alertas */
 .inv-card { background: #141414; border: 1px solid #1e1e1e; border-radius: 14px; padding: 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
 .inv-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
-.dot-yellow { background: #f5c842; box-shadow: 0 0 6px #f5c84266; }
+.dot-yellow { background: #d9cbb2; box-shadow: 0 0 6px #d9cbb266; }
 .dot-red { background: #cf6f6f; box-shadow: 0 0 6px #cf6f6f66; }
 .inv-info { flex: 1; min-width: 0; }
 .inv-name { font-size: 14px; font-weight: 600; }
@@ -35,15 +35,15 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
 .inv-right { text-align: right; flex-shrink: 0; }
 .inv-qty { font-size: 18px; font-weight: 800; }
 .inv-unit { font-size: 11px; color: #555; }
-.qty-yellow { color: #f5c842; }
+.qty-yellow { color: #d9cbb2; }
 .qty-red { color: #cf6f6f; }
 
 /* Entrada form */
 .form-field { margin-bottom: 12px; }
 .form-field label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px; }
 .form-input, .form-select { width: 100%; background: #141414; border: 1px solid #222; border-radius: 10px; color: #f0ede8; font-size: 15px; padding: 12px 14px; outline: none; font-family: inherit; appearance: none; }
-.form-input:focus, .form-select:focus { border-color: #f5c842; }
-.btn-submit { width: 100%; padding: 16px; background: #f5c842; color: #0e0e0e; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 4px; }
+.form-input:focus, .form-select:focus { border-color: #d9cbb2; }
+.btn-submit { width: 100%; padding: 16px; background: #d9cbb2; color: #0e0e0e; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 4px; }
 
 /* Historial */
 .hist-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #1a1a1a; }
@@ -59,6 +59,14 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
 .empty { text-align: center; color: #444; padding: 40px 20px; font-size: 14px; }
 .toast { position: fixed; bottom: 32px; left: 16px; right: 16px; background: #1a2a1a; border: 1px solid #2d5a2d; color: #6fcf6f; padding: 14px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; display: none; z-index: 500; text-align: center; }
 .toast.show { display: block; }
+
+/* Estilo compacto beige/negro */
+.btn-submit,.btn-login,.submit-btn,.success-btn,.login-btn,.modal-btn,.hor-save-btn{padding:11px !important;font-size:14px !important;border-radius:8px !important}
+.menu-btn,.back-btn,.logout-btn,.tareas-btn,.admin-btn{padding:6px 11px !important;font-size:12px !important;border-radius:8px !important}
+.enc-btn{padding:8px 12px !important;font-size:13px !important}
+.tab{padding:9px 10px !important;font-size:12px !important}
+.filter-btn,.filter-chip{padding:5px 11px !important;font-size:12px !important}
+.tipo-btn,.pago-btn,.sev-btn{padding:8px 6px !important;font-size:12px !important}
 </style>
 </head>
 <body>

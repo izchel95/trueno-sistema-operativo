@@ -11,12 +11,12 @@
     --bg: #0e0e0e;
     --surface: #161616;
     --surface2: #1e1a18;
-    --border: #2a2420;
+    --border: #2a2620;
     --text: #f0ede8;
     --text-muted: #7a6f68;
-    --accent: #c0634a;
-    --accent-light: #d4896e;
-    --accent-dim: #2a1610;
+    --accent: #d9cbb2;
+    --accent-light: #e6dac4;
+    --accent-dim: #1c1a16;
   }
 
   body {
@@ -82,12 +82,12 @@
     flex-direction: row;
     align-items: center;
     background: var(--accent-dim);
-    border-color: #3d1f12;
+    border-color: #3a352d;
   }
 
   .card-icon {
     width: 48px; height: 48px; flex-shrink: 0;
-    background: #1c1816; border: 1px solid var(--border);
+    background: #1a1814; border: 1px solid var(--border);
     border-radius: 13px;
     display: flex; align-items: center; justify-content: center;
     font-size: 22px; line-height: 1;
@@ -110,6 +110,13 @@
   .divider { height: 1px; background: var(--border); margin: 24px 20px 0; }
 
   .footer { padding: 24px 24px 0; font-size: 11px; color: #2a2a2a; text-align: center; }
+
+  .card { padding: 14px 14px; border-radius: 12px; }
+  .card-icon { width: 40px; height: 40px; font-size: 19px; border-radius: 10px; }
+  .card.highlight .card-icon { width: 44px; height: 44px; font-size: 21px; border-radius: 10px; }
+  .card.highlight .card-title { font-size: 15px; }
+  .admin-btn { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+  .section-label { padding-top: 20px; }
 </style>
 </head>
 <body>
@@ -130,13 +137,13 @@
 
 <div class="section-label">Turno</div>
 <div class="cards">
-  <a class="card highlight" href="turno.html" style="background:#0e1a00;border-color:#2a4400">
+  <a class="card highlight" href="turno.html">
     <div class="card-icon">🌅</div>
     <div class="card-info">
       <div class="card-title">Guía de Turno</div>
       <div class="card-desc">Stock rápido, scripts de venta y flujo del día</div>
     </div>
-    <div class="card-arrow" style="color:#8fbe6f">›</div>
+    <div class="card-arrow">›</div>
   </a>
   <a class="card highlight" href="apertura.html">
     <div class="card-icon">☀️</div>
@@ -268,13 +275,13 @@
     </div>
     <div class="card-arrow">›</div>
   </a>
-  <a class="card highlight" href="resena.html" style="background:#0e1a0e;border-color:#2a442a">
+  <a class="card highlight" href="resena.html">
     <div class="card-icon">⭐</div>
     <div class="card-info">
       <div class="card-title">Pedir reseña Google</div>
       <div class="card-desc">QR para el cliente · script de conversación</div>
     </div>
-    <div class="card-arrow" style="color:#6fcf6f">›</div>
+    <div class="card-arrow">›</div>
   </a>
 </div>
 
@@ -282,13 +289,13 @@
 
 <div class="section-label">Gestión</div>
 <div class="cards">
-  <a class="card highlight" href="dashboard.html" style="background:#0e0e1a;border-color:#1e1e44">
+  <a class="card highlight" href="dashboard.html">
     <div class="card-icon">📊</div>
     <div class="card-info">
       <div class="card-title">Administración</div>
       <div class="card-desc">Vista completa: ventas, stock, consig, calibraciones</div>
     </div>
-    <div class="card-arrow" style="color:#6fa6cf">›</div>
+    <div class="card-arrow">›</div>
   </a>
 </div>
 

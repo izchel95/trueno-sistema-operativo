@@ -10,14 +10,14 @@ body { background: #0e0e0e; color: #f0ede8; font-family: -apple-system, BlinkMac
 
 header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #1e1e1e; }
 .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.menu-btn { display: inline-flex; align-items: center; padding: 8px 14px; background: #1a1600; border: 1px solid #f5c842; border-radius: 10px; color: #f5c842; font-size: 13px; font-weight: 700; text-decoration: none; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
+.menu-btn { display: inline-flex; align-items: center; padding: 8px 14px; background: #1a1814; border: 1px solid #d9cbb2; border-radius: 10px; color: #d9cbb2; font-size: 13px; font-weight: 700; text-decoration: none; flex-shrink: 0; -webkit-tap-highlight-color: transparent; }
 .logo { font-size: 22px; font-weight: 700; }
-.logo span { color: #f5c842; }
+.logo span { color: #d9cbb2; }
 
 .tabs { display: flex; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { flex-shrink: 0; padding: 10px 14px; font-size: 12px; color: #555; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; white-space: nowrap; }
-.tab.active { color: #f5c842; border-bottom-color: #f5c842; font-weight: 600; }
+.tab.active { color: #d9cbb2; border-bottom-color: #d9cbb2; font-weight: 600; }
 
 .panel { display: none; padding: 16px 16px 80px; }
 .panel.active { display: block; }
@@ -31,29 +31,29 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
 .step-list { list-style: none; }
 .step-item { display: flex; gap: 12px; padding: 11px 0; border-bottom: 1px solid #1a1a1a; align-items: flex-start; }
 .step-item:last-child { border-bottom: none; }
-.step-num { width: 26px; height: 26px; background: #f5c842; color: #0e0e0e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
+.step-num { width: 26px; height: 26px; background: #d9cbb2; color: #0e0e0e; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 1px; }
 .step-body { flex: 1; }
 .step-title { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
 .step-desc { font-size: 12px; color: #888; line-height: 1.5; }
 
-.tip { background: #1a1600; border: 1px solid #3a2e00; border-radius: 10px; padding: 11px 13px; font-size: 12px; color: #a88a00; margin-top: 12px; line-height: 1.5; }
+.tip { background: #1a1814; border: 1px solid #3a352d; border-radius: 10px; padding: 11px 13px; font-size: 12px; color: #8a7d63; margin-top: 12px; line-height: 1.5; }
 
 /* Fichas de bebidas */
 .bebida-card { background: #141414; border: 1px solid #1e1e1e; border-radius: 14px; margin-bottom: 8px; overflow: hidden; cursor: pointer; }
-.bebida-card.open { border-color: #f5c842; }
+.bebida-card.open { border-color: #d9cbb2; }
 .bebida-header { display: flex; align-items: center; gap: 12px; padding: 14px; }
 .bebida-emoji { font-size: 26px; flex-shrink: 0; }
 .bebida-info { flex: 1; }
 .bebida-name { font-size: 14px; font-weight: 700; }
 .bebida-tag { font-size: 11px; color: #555; margin-top: 2px; }
 .bebida-arrow { font-size: 16px; color: #333; transition: transform 0.2s; }
-.bebida-card.open .bebida-arrow { transform: rotate(90deg); color: #f5c842; }
+.bebida-card.open .bebida-arrow { transform: rotate(90deg); color: #d9cbb2; }
 .bebida-body { display: none; padding: 0 14px 14px; border-top: 1px solid #1e1e1e; }
 .bebida-card.open .bebida-body { display: block; }
 .bebida-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid #111; font-size: 13px; }
 .bebida-row:last-child { border-bottom: none; }
 .bebida-ing { color: #ccc; }
-.bebida-amt { color: #f5c842; font-weight: 600; font-size: 12px; }
+.bebida-amt { color: #d9cbb2; font-weight: 600; font-size: 12px; }
 .bebida-note { font-size: 12px; color: #666; font-style: italic; margin-top: 8px; line-height: 1.4; }
 
 /* Quiz */
@@ -62,15 +62,15 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
 .quiz-opt { display: flex; align-items: center; gap: 10px; padding: 11px 14px; border: 1px solid #2a2a2a; border-radius: 10px; margin-bottom: 8px; cursor: pointer; font-size: 13px; transition: all 0.15s; -webkit-tap-highlight-color: transparent; }
 .quiz-opt:last-child { margin-bottom: 0; }
 .quiz-opt.correct { background: #1a2a1a; border-color: #2d5a2d; color: #6fcf6f; }
-.quiz-opt.wrong { background: #2a1a1a; border-color: #5a2d2d; color: #cf6f6f; }
+.quiz-opt.wrong { background: #1c1a16; border-color: #5a2d2d; color: #cf6f6f; }
 .quiz-opt.reveal-correct { background: #1a2a1a; border-color: #2d5a2d; color: #6fcf6f; }
 .quiz-letter { width: 26px; height: 26px; border-radius: 8px; background: #2a2a2a; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
 .quiz-explain { background: #0e0e0e; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #888; margin-top: 10px; display: none; line-height: 1.5; }
 .quiz-explain.show { display: block; }
-.quiz-score { background: #1a1600; border: 1px solid #3a2e00; border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 10px; }
-.quiz-score-num { font-size: 48px; font-weight: 800; color: #f5c842; }
+.quiz-score { background: #1a1814; border: 1px solid #3a352d; border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 10px; }
+.quiz-score-num { font-size: 48px; font-weight: 800; color: #d9cbb2; }
 .quiz-score-label { font-size: 14px; color: #888; margin-top: 4px; }
-.btn-reset { width: 100%; padding: 14px; background: #f5c842; color: #0e0e0e; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.btn-reset { width: 100%; padding: 14px; background: #d9cbb2; color: #0e0e0e; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
 
 /* Protocolo */
 .proto-item { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #1a1a1a; align-items: flex-start; }
@@ -78,6 +78,14 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
 .proto-icon { font-size: 24px; flex-shrink: 0; margin-top: 1px; }
 .proto-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
 .proto-desc { font-size: 13px; color: #888; line-height: 1.5; }
+
+/* Estilo compacto beige/negro */
+.btn-submit,.btn-login,.submit-btn,.success-btn,.login-btn,.modal-btn,.hor-save-btn{padding:11px !important;font-size:14px !important;border-radius:8px !important}
+.menu-btn,.back-btn,.logout-btn,.tareas-btn,.admin-btn{padding:6px 11px !important;font-size:12px !important;border-radius:8px !important}
+.enc-btn{padding:8px 12px !important;font-size:13px !important}
+.tab{padding:9px 10px !important;font-size:12px !important}
+.filter-btn,.filter-chip{padding:5px 11px !important;font-size:12px !important}
+.tipo-btn,.pago-btn,.sev-btn{padding:8px 6px !important;font-size:12px !important}
 </style>
 </head>
 <body>

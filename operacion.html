@@ -13,15 +13,15 @@ body { background: #0e0e0e; color: #f0ede8; font-family: -apple-system, BlinkMac
 header { padding: 20px 20px 14px; border-bottom: 1px solid #1e1e1e; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .logo-img-h { height: 26px; width: auto; filter: invert(1); display: block; }
 .header-right { display: flex; align-items: center; gap: 8px; }
-.back-btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; background: transparent; border: 1px solid #2a2420; border-radius: 8px; color: #555; font-size: 12px; text-decoration: none; }
-.tareas-btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; background: #2a1610; border: 1px solid #c0634a; border-radius: 8px; color: #d4896e; font-size: 12px; text-decoration: none; font-weight: 600; }
+.back-btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; background: transparent; border: 1px solid #2a2620; border-radius: 8px; color: #555; font-size: 12px; text-decoration: none; }
+.tareas-btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; background: #1c1a16; border: 1px solid #d9cbb2; border-radius: 8px; color: #e6dac4; font-size: 12px; text-decoration: none; font-weight: 600; }
 
 /* Navegación de fecha */
 .date-nav { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid #1e1e1e; }
-.date-nav-btn { background: transparent; border: 1px solid #2a2420; border-radius: 8px; color: #555; font-size: 18px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; }
+.date-nav-btn { background: transparent; border: 1px solid #2a2620; border-radius: 8px; color: #555; font-size: 18px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: inherit; }
 .date-nav-btn:disabled { opacity: 0.3; cursor: default; }
 .date-label { font-size: 16px; font-weight: 700; min-width: 200px; text-align: center; }
-.today-chip { font-size: 11px; background: #2a1610; color: #c0634a; border-radius: 20px; padding: 2px 8px; font-weight: 600; }
+.today-chip { font-size: 11px; background: #1c1a16; color: #d9cbb2; border-radius: 20px; padding: 2px 8px; font-weight: 600; }
 
 /* Turnos */
 .shifts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
@@ -31,10 +31,10 @@ header { padding: 20px 20px 14px; border-bottom: 1px solid #1e1e1e; display: fle
 .shift-card-header { padding: 14px 16px 10px; border-bottom: 1px solid #1e1e1e; }
 .shift-card-title { font-size: 15px; font-weight: 700; }
 .shift-card-meta { font-size: 12px; color: #555; margin-top: 2px; }
-.shift-pct { font-size: 22px; font-weight: 800; color: #c0634a; }
+.shift-pct { font-size: 22px; font-weight: 800; color: #d9cbb2; }
 .shift-pct.ok { color: #6fcf6f; }
 .shift-progress { height: 3px; background: #1e1e1e; margin-top: 8px; border-radius: 2px; overflow: hidden; }
-.shift-progress-fill { height: 100%; background: #c0634a; border-radius: 2px; transition: width 0.3s; }
+.shift-progress-fill { height: 100%; background: #d9cbb2; border-radius: 2px; transition: width 0.3s; }
 .shift-progress-fill.ok { background: #6fcf6f; }
 
 .shift-entries { padding: 10px 16px 14px; }
@@ -59,11 +59,19 @@ header { padding: 20px 20px 14px; border-bottom: 1px solid #1e1e1e; display: fle
 .history-table td { padding: 9px 0; border-bottom: 1px solid #111; font-size: 13px; }
 .history-table td:not(:first-child) { text-align: right; }
 .pct-ok { color: #6fcf6f; font-weight: 700; }
-.pct-mid { color: #c0634a; font-weight: 700; }
+.pct-mid { color: #d9cbb2; font-weight: 700; }
 .pct-bad { color: #555; }
 .no-close { color: #444; font-size: 12px; }
 
 .loading { text-align: center; color: #444; font-size: 14px; padding: 60px 0; }
+
+/* Estilo compacto beige/negro */
+.btn-submit,.btn-login,.submit-btn,.success-btn,.login-btn,.modal-btn,.hor-save-btn{padding:11px !important;font-size:14px !important;border-radius:8px !important}
+.menu-btn,.back-btn,.logout-btn,.tareas-btn,.admin-btn{padding:6px 11px !important;font-size:12px !important;border-radius:8px !important}
+.enc-btn{padding:8px 12px !important;font-size:13px !important}
+.tab{padding:9px 10px !important;font-size:12px !important}
+.filter-btn,.filter-chip{padding:5px 11px !important;font-size:12px !important}
+.tipo-btn,.pago-btn,.sev-btn{padding:8px 6px !important;font-size:12px !important}
 </style>
 </head>
 <body>
@@ -250,7 +258,7 @@ async function loadHistory() {
     const manana = reps?.find(r => r.date === date && r.shift === 'manana');
     const tarde = reps?.find(r => r.date === date && r.shift === 'tarde');
     tbody.innerHTML += `<tr>
-      <td>${shortLabel(date)}${date === todayStr ? ' <span style="font-size:10px;color:#c0634a">· hoy</span>' : ''}</td>
+      <td>${shortLabel(date)}${date === todayStr ? ' <span style="font-size:10px;color:#d9cbb2">· hoy</span>' : ''}</td>
       <td>${repCell(manana)}</td>
       <td>${repCell(tarde)}</td>
     </tr>`;

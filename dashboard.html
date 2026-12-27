@@ -14,16 +14,16 @@ body { background: #0e0e0e; color: #f0ede8; font-family: -apple-system, BlinkMac
 .login-title { font-size:22px; font-weight:800; margin-bottom:4px; }
 .login-sub { font-size:13px; color:#555; margin-bottom:32px; }
 .login-input { width:100%; max-width:320px; background:#141414; border:1px solid #2a2a2a; border-radius:12px; color:#f0ede8; font-size:16px; padding:14px 16px; text-align:center; letter-spacing:4px; outline:none; margin-bottom:12px; }
-.login-input:focus { border-color:#f5c842; }
-.login-btn { width:100%; max-width:320px; padding:14px; background:#f5c842; color:#0e0e0e; border:none; border-radius:12px; font-size:16px; font-weight:800; cursor:pointer; }
+.login-input:focus { border-color:#d9cbb2; }
+.login-btn { width:100%; max-width:320px; padding:14px; background:#d9cbb2; color:#0e0e0e; border:none; border-radius:12px; font-size:16px; font-weight:800; cursor:pointer; }
 .login-err { color:#cf6f6f; font-size:13px; margin-top:8px; display:none; }
 
 /* MAIN */
 #main-screen { display:none; padding-bottom:60px; }
 header { padding:18px 20px 14px; border-bottom:1px solid #1e1e1e; display:flex; align-items:center; justify-content:space-between; }
-.menu-btn { display:inline-flex; align-items:center; padding:8px 14px; background:#1a1600; border:1px solid #f5c842; border-radius:10px; color:#f5c842; font-size:13px; font-weight:700; text-decoration:none; }
+.menu-btn { display:inline-flex; align-items:center; padding:8px 14px; background:#1a1814; border:1px solid #d9cbb2; border-radius:10px; color:#d9cbb2; font-size:13px; font-weight:700; text-decoration:none; }
 .logo { font-size:18px; font-weight:700; }
-.logo span { color:#f5c842; }
+.logo span { color:#d9cbb2; }
 .logout-btn { font-size:12px; color:#555; cursor:pointer; text-decoration:underline; }
 .main { padding:16px; }
 .page-title { font-size:20px; font-weight:800; margin-bottom:2px; }
@@ -37,14 +37,14 @@ header { padding:18px 20px 14px; border-bottom:1px solid #1e1e1e; display:flex; 
 
 /* Sections */
 .sec-label { font-size:11px; text-transform:uppercase; letter-spacing:1px; color:#444; margin:20px 0 8px; display:flex; align-items:center; justify-content:space-between; }
-.sec-label a { font-size:11px; color:#f5c842; text-decoration:none; }
+.sec-label a { font-size:11px; color:#d9cbb2; text-decoration:none; }
 .card { background:#141414; border:1px solid #1e1e1e; border-radius:14px; padding:14px; margin-bottom:8px; }
 .card-row { display:flex; align-items:center; justify-content:space-between; }
 .card-title { font-size:14px; font-weight:700; }
 .card-sub   { font-size:12px; color:#555; margin-top:3px; }
 .badge { font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; }
 .badge-red    { background:#1a0808; color:#cf6f6f; }
-.badge-yellow { background:#1a1600; color:#f5c842; }
+.badge-yellow { background:#1a1814; color:#d9cbb2; }
 .badge-green  { background:#0d1a0d; color:#6fcf6f; }
 .badge-blue   { background:#080d1a; color:#6fa6cf; }
 .empty-hint { font-size:13px; color:#333; padding:8px 0; }
@@ -54,7 +54,7 @@ header { padding:18px 20px 14px; border-bottom:1px solid #1e1e1e; display:flex; 
 .alert-item:last-child { border:none; }
 .alert-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
 .dot-red    { background:#cf6f6f; }
-.dot-yellow { background:#f5c842; }
+.dot-yellow { background:#d9cbb2; }
 .alert-name { flex:1; font-size:13px; }
 .alert-qty  { font-size:12px; color:#555; }
 
@@ -85,6 +85,14 @@ header { padding:18px 20px 14px; border-bottom:1px solid #1e1e1e; display:flex; 
 /* Refresh */
 .refresh-row { text-align:center; margin-top:20px; }
 .refresh-btn { background:transparent; border:1px solid #2a2a2a; color:#555; padding:8px 20px; border-radius:20px; font-size:12px; cursor:pointer; }
+
+/* Estilo compacto beige/negro */
+.btn-submit,.btn-login,.submit-btn,.success-btn,.login-btn,.modal-btn,.hor-save-btn{padding:11px !important;font-size:14px !important;border-radius:8px !important}
+.menu-btn,.back-btn,.logout-btn,.tareas-btn,.admin-btn{padding:6px 11px !important;font-size:12px !important;border-radius:8px !important}
+.enc-btn{padding:8px 12px !important;font-size:13px !important}
+.tab{padding:9px 10px !important;font-size:12px !important}
+.filter-btn,.filter-chip{padding:5px 11px !important;font-size:12px !important}
+.tipo-btn,.pago-btn,.sev-btn{padding:8px 6px !important;font-size:12px !important}
 </style>
 </head>
 <body>
@@ -115,7 +123,7 @@ header { padding:18px 20px 14px; border-bottom:1px solid #1e1e1e; display:flex; 
     <div class="kpi-row">
       <div class="kpi"><div class="kpi-val" id="kpi-neto" style="color:#6fcf6f">—</div><div class="kpi-lbl">Último neto</div></div>
       <div class="kpi"><div class="kpi-val" id="kpi-stock" style="color:#cf6f6f">—</div><div class="kpi-lbl">Alertas stock</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpi-consig" style="color:#f5c842">—</div><div class="kpi-lbl">Ventas consig.</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpi-consig" style="color:#d9cbb2">—</div><div class="kpi-lbl">Ventas consig.</div></div>
     </div>
 
     <!-- STOCK ALERTS -->
@@ -359,7 +367,7 @@ function loadIncidencias() {
   const ICONS = {Equipo:'🔧',Personal:'👤',Cliente:'🗣️',Limpieza:'🧹',Insumos:'📦',Otro:'📝'}
   el.innerHTML = recientes.map(i => {
     const fecha = new Date(i.ts).toLocaleDateString('es-MX', {day:'numeric',month:'short'})
-    const dotColor = {alta:'#cf6f6f',media:'#f5c842',baja:'#6fcf6f'}[i.sev]||'#555'
+    const dotColor = {alta:'#cf6f6f',media:'#d9cbb2',baja:'#6fcf6f'}[i.sev]||'#555'
     return `<div class="inc-row">
       <div class="sev-dot" style="background:${dotColor}"></div>
       <div class="inc-body">

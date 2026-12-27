@@ -29,11 +29,11 @@
     align-items: center;
     justify-content: space-between;
   }
-  .menu-btn { display:inline-flex; align-items:center; padding:8px 14px; background:#1a1600; border:1px solid #f5c842; border-radius:10px; color:#f5c842; font-size:13px; font-weight:700; text-decoration:none; flex-shrink:0; -webkit-tap-highlight-color:transparent; }
+  .menu-btn { display:inline-flex; align-items:center; padding:8px 14px; background:#1a1814; border:1px solid #d9cbb2; border-radius:10px; color:#d9cbb2; font-size:13px; font-weight:700; text-decoration:none; flex-shrink:0; -webkit-tap-highlight-color:transparent; }
   .menu-btn:active { opacity:0.7; }
 
   .logo { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
-  .logo span { color: #f5c842; }
+  .logo span { color: #d9cbb2; }
 
   .fecha-badge {
     font-size: 12px;
@@ -53,7 +53,7 @@
 
   .progress-fill {
     height: 100%;
-    background: #f5c842;
+    background: #d9cbb2;
     border-radius: 3px;
     transition: width 0.3s ease;
     width: 0%;
@@ -99,9 +99,9 @@
   }
 
   .enc-btn.active {
-    background: #f5c842;
+    background: #d9cbb2;
     color: #0e0e0e;
-    border-color: #f5c842;
+    border-color: #d9cbb2;
     font-weight: 600;
   }
 
@@ -199,7 +199,7 @@
     font-family: inherit;
   }
 
-  textarea:focus { outline: none; border-color: #f5c842; }
+  textarea:focus { outline: none; border-color: #d9cbb2; }
 
   .submit-bar {
     position: fixed;
@@ -214,7 +214,7 @@
   .submit-btn {
     width: 100%;
     padding: 16px;
-    background: #f5c842;
+    background: #d9cbb2;
     color: #0e0e0e;
     border: none;
     border-radius: 14px;
@@ -268,7 +268,15 @@
   .modal-data-value { font-weight: 600; }
   .modal-actions { position: fixed; bottom: 0; left: 0; right: 0; background: #141414; border-top: 1px solid #2a2a2a; padding: 14px 16px; display: flex; gap: 10px; z-index: 1000; }
   .modal-back-btn { flex: 1; padding: 14px; background: #0e0e0e; border: 1px solid #2a2a2a; border-radius: 14px; color: #f0ede8; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .modal-confirm-btn { flex: 2; padding: 14px; background: #f5c842; border: none; border-radius: 14px; color: #0e0e0e; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .modal-confirm-btn { flex: 2; padding: 14px; background: #d9cbb2; border: none; border-radius: 14px; color: #0e0e0e; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* Estilo compacto beige/negro */
+.btn-submit,.btn-login,.submit-btn,.success-btn,.login-btn,.modal-btn,.hor-save-btn{padding:11px !important;font-size:14px !important;border-radius:8px !important}
+.menu-btn,.back-btn,.logout-btn,.tareas-btn,.admin-btn{padding:6px 11px !important;font-size:12px !important;border-radius:8px !important}
+.enc-btn{padding:8px 12px !important;font-size:13px !important}
+.tab{padding:9px 10px !important;font-size:12px !important}
+.filter-btn,.filter-chip{padding:5px 11px !important;font-size:12px !important}
+.tipo-btn,.pago-btn,.sev-btn{padding:8px 6px !important;font-size:12px !important}
 </style>
 </head>
 <body>
@@ -450,7 +458,7 @@
     const checked = document.querySelectorAll('.check-item.checked').length;
     const pending = [...document.querySelectorAll('.check-item:not(.checked)')].map(el => el.dataset.key);
     const notas = document.getElementById('notas').value.trim();
-    const color = checked === total ? '#6fcf6f' : checked >= total * 0.8 ? '#f5c842' : '#cf6f6f';
+    const color = checked === total ? '#6fcf6f' : checked >= total * 0.8 ? '#d9cbb2' : '#cf6f6f';
     const estado = checked === total ? '✅ Todo completo' : checked >= total * 0.8 ? '⚠️ Casi listo' : '❌ Faltan varios ítems';
 
     document.getElementById('modal-sub').textContent = encargadas.join(' & ') + ' · ' + hoy.toLocaleDateString('es-MX');

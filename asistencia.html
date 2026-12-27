@@ -14,7 +14,7 @@
 
     .header { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; }
     .logo { font-size: 20px; font-weight: 800; }
-    .logo span { color: #f5c842; }
+    .logo span { color: #d9cbb2; }
     .back-btn {
       background: transparent; border: 1px solid #2a2a2a; border-radius: 10px;
       color: #666; padding: 7px 13px; font-size: 13px; cursor: pointer;
@@ -26,7 +26,7 @@
       line-height: 1.5; margin-bottom: 24px;
     }
     .banner.ok  { background: #0a2a0a; border: 1px solid #1a5a1a; color: #6fcf6f; }
-    .banner.warn { background: #1a1000; border: 1px solid #4a3000; color: #f5a842; }
+    .banner.warn { background: #1a1000; border: 1px solid #4a3000; color: #c9b996; }
 
     .section-label {
       font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
@@ -40,7 +40,7 @@
       cursor: pointer; font-size: 15px; font-weight: 600;
       transition: border-color .15s, background .15s;
     }
-    .persona-btn.active { border-color: #f5c842; background: #1a1700; color: #f5c842; }
+    .persona-btn.active { border-color: #d9cbb2; background: #1a1700; color: #d9cbb2; }
 
     .pin-wrap { margin-bottom: 28px; }
     .pin-input {
@@ -49,7 +49,7 @@
       padding: 18px; outline: none; text-align: center; letter-spacing: 10px;
       font-family: monospace; transition: border-color .15s;
     }
-    .pin-input:focus { border-color: #f5c842; }
+    .pin-input:focus { border-color: #d9cbb2; }
 
     .event-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
     .event-btn {
@@ -62,7 +62,7 @@
 
     .submit-btn {
       width: 100%; padding: 19px; border-radius: 16px; border: none;
-      background: #f5c842; color: #0e0e0e; font-size: 17px; font-weight: 800;
+      background: #d9cbb2; color: #0e0e0e; font-size: 17px; font-weight: 800;
       cursor: pointer; transition: opacity .15s;
     }
     .submit-btn:disabled { background: #222; color: #444; cursor: not-allowed; }
@@ -80,7 +80,15 @@
       background: transparent; border: 1px solid #333; border-radius: 14px;
       color: #888; font-size: 15px; cursor: pointer;
     }
-  </style>
+  
+/* Estilo compacto beige/negro */
+.btn-submit,.btn-login,.submit-btn,.success-btn,.login-btn,.modal-btn,.hor-save-btn{padding:11px !important;font-size:14px !important;border-radius:8px !important}
+.menu-btn,.back-btn,.logout-btn,.tareas-btn,.admin-btn{padding:6px 11px !important;font-size:12px !important;border-radius:8px !important}
+.enc-btn{padding:8px 12px !important;font-size:13px !important}
+.tab{padding:9px 10px !important;font-size:12px !important}
+.filter-btn,.filter-chip{padding:5px 11px !important;font-size:12px !important}
+.tipo-btn,.pago-btn,.sev-btn{padding:8px 6px !important;font-size:12px !important}
+</style>
 </head>
 <body>
 
@@ -188,9 +196,9 @@
         res.className = 'result ok'
         var hora = new Date(data.server_time).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' })
         res.innerHTML = data.message +
-          (data.flagged ? '<br><span style="color:#f5a842;font-size:13px">⚠️ Ubicación inusual anotada</span>' : '') +
+          (data.flagged ? '<br><span style="color:#c9b996;font-size:13px">⚠️ Ubicación inusual anotada</span>' : '') +
           '<small>Hora del servidor: ' + hora + '</small>' +
-          (data.event_type === 'check_in' ? '<div style="margin-top:14px;background:#1a1600;border:1px solid #f5c842;border-radius:12px;padding:12px 14px;font-size:14px;color:#f5c842;text-align:center">☕ Recuerda hacer tu <b>calibración</b> antes de empezar</div>' : '')
+          (data.event_type === 'check_in' ? '<div style="margin-top:14px;background:#1a1814;border:1px solid #d9cbb2;border-radius:12px;padding:12px 14px;font-size:14px;color:#d9cbb2;text-align:center">☕ Recuerda hacer tu <b>calibración</b> antes de empezar</div>' : '')
         btn.style.display = 'none'
         document.getElementById('new-btn').style.display = 'block'
       } else {
