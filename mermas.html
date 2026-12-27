@@ -9,57 +9,57 @@
 body { background: #0e0e0e; color: #f0ede8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; padding-bottom: 60px; }
 header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #1e1e1e; }
 .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-.menu-btn { display: inline-flex; align-items: center; padding: 8px 14px; background: #2a1610; border: 1px solid #c0634a; border-radius: 10px; color: #d4896e; font-size: 13px; font-weight: 700; text-decoration: none; }
+.menu-btn { display: inline-flex; align-items: center; padding: 8px 14px; background: transparent; border: 1px solid #3a352d; border-radius: 6px; color: #d9cbb2; font-size: 13px; font-weight: 700; text-decoration: none; }
 .logo-img { height: 26px; width: auto; filter: invert(1); display: block; }
 .tabs { display: flex; }
-.tab { flex: 1; text-align: center; padding: 10px 8px; font-size: 13px; color: #555; cursor: pointer; border-bottom: 2px solid transparent; }
-.tab.active { color: #c0634a; border-bottom-color: #c0634a; font-weight: 600; }
+.tab { flex: 1; text-align: center; padding: 11px 8px; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: #555; cursor: pointer; border-bottom: 2px solid transparent; }
+.tab.active { color: #d9cbb2; border-bottom-color: #d9cbb2; font-weight: 600; }
 .panel { display: none; padding: 14px 16px 80px; }
 .panel.active { display: block; }
-.section-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #555; margin: 14px 0 8px; }
+.section-label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #7a7367; margin: 14px 0 8px; }
 .form-field { margin-bottom: 12px; }
 .form-field label { font-size: 11px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 6px; }
-.form-input, .form-select { width: 100%; background: #141414; border: 1px solid #222; border-radius: 10px; color: #f0ede8; font-size: 15px; padding: 12px 14px; outline: none; font-family: inherit; }
-.form-input:focus, .form-select:focus { border-color: #c0634a; }
+.form-input, .form-select { width: 100%; background: #141414; border: 1px solid #222; border-radius: 6px; color: #f0ede8; font-size: 15px; padding: 12px 14px; outline: none; font-family: inherit; }
+.form-input:focus, .form-select:focus { border-color: #d9cbb2; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { padding: 9px 14px; border: 1px solid #2a2a2a; border-radius: 20px; background: #141414; color: #888; font-size: 13px; cursor: pointer; }
-.chip.active { background: #c0634a; border-color: #c0634a; color: #f0ede8; font-weight: 600; }
+.chip { padding: 9px 14px; border: 1px solid #2a2a2a; border-radius: 6px; background: #141414; color: #8a8478; font-size: 13px; cursor: pointer; }
+.chip.active { background: #d9cbb2; border-color: #d9cbb2; color: #0e0e0e; font-weight: 600; }
 .check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #888; margin: 4px 0 14px; }
-.check input { width: 18px; height: 18px; accent-color: #c0634a; }
-.btn-submit { width: 100%; padding: 16px; background: #c0634a; color: #f0ede8; border: none; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: #d9cbb2; }
+.btn-submit { width: 100%; padding: 16px; background: #d9cbb2; color: #0e0e0e; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
 .btn-submit:disabled { opacity: .5; }
 .hist-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #1a1a1a; }
 .hist-info { flex: 1; min-width: 0; }
 .hist-name { font-size: 14px; font-weight: 600; }
 .hist-meta { font-size: 11px; color: #555; margin-top: 2px; }
-.hist-qty { font-size: 15px; font-weight: 700; color: #cf6f6f; flex-shrink: 0; text-align: right; }
+.hist-qty { font-size: 15px; font-weight: 700; color: #d9cbb2; flex-shrink: 0; text-align: right; }
 .hist-del { background: none; border: none; color: #555; font-size: 11px; cursor: pointer; margin-top: 2px; font-family: inherit; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
-.stat { background: #141414; border: 1px solid #1e1e1e; border-radius: 14px; padding: 14px; }
-.stat-n { font-size: 24px; font-weight: 800; color: #c0634a; }
+.stat { background: #141414; border: 1px solid #1e1e1e; border-radius: 6px; padding: 14px; }
+.stat-n { font-size: 24px; font-weight: 800; color: #d9cbb2; }
 .stat-l { font-size: 11px; color: #555; margin-top: 2px; }
 .bar-row { margin-bottom: 10px; }
 .bar-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
 .bar { height: 5px; background: #1e1e1e; border-radius: 3px; overflow: hidden; }
-.bar > div { height: 100%; background: #c0634a; }
+.bar > div { height: 100%; background: #d9cbb2; }
 .empty { text-align: center; color: #444; padding: 40px 20px; font-size: 14px; }
-.toast { position: fixed; bottom: 32px; left: 16px; right: 16px; background: #1a2a1a; border: 1px solid #2d5a2d; color: #6fcf6f; padding: 14px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; display: none; z-index: 500; text-align: center; }
-.toast.err { background: #2a1a1a; border-color: #5a2d2d; color: #cf6f6f; }
+.toast { position: fixed; bottom: 32px; left: 16px; right: 16px; background: #1a1814; border: 1px solid #d9cbb2; color: #d9cbb2; padding: 14px 16px; border-radius: 6px; font-size: 14px; font-weight: 600; display: none; z-index: 500; text-align: center; }
+.toast.err { background: #1a1414; border-color: #8a4a4a; color: #d49a9a; }
 .toast.show { display: block; }
 </style>
 </head>
 <body>
 <header>
   <div class="header-top">
-    <a class="menu-btn" href="index.html">← Menú</a>
+    <a class="menu-btn" href="index.html">‹ Menú</a>
     <img class="logo-img" src="logo-negro.png" alt="Trueno">
     <div style="width:60px"></div>
   </div>
   <div class="tabs">
-    <div class="tab active" onclick="setTab(0)">🗑️ Registrar</div>
-    <div class="tab" onclick="setTab(1)">📋 Historial</div>
-    <div class="tab" onclick="setTab(2)">📊 Resumen</div>
+    <div class="tab active" onclick="setTab(0)">Registrar</div>
+    <div class="tab" onclick="setTab(1)">Historial</div>
+    <div class="tab" onclick="setTab(2)">Resumen</div>
   </div>
 </header>
 
