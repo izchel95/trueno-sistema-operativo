@@ -213,7 +213,15 @@ function filtrar() {
 }
 function sincUnidad() {
   const i = parseInt(document.getElementById('insumo').value)
-  if (!isNaN(i)) document.getElementById('unidad').value = INSUMOS[i][2]
+  if (!isNaN(i)) { const u = INSUMOS[i][2]; document.getElementById('unidad').value = u === 'kg' ? 'gr' : u }
+}
+
+function aBase(nombre, unidad, qty) {
+  const ins = INSUMOS.find(x => x[0] === nombre)
+  const u = (unidad || '').trim().toLowerCase()
+  if (ins && ins[2] === 'kg') return /^(gr|g|gramos?)$/.test(u) ? qty / 1000 : qty
+  if (ins && ins[2] === 'L') return /^(ml|mililitros?)$/.test(u) ? qty / 1000 : qty
+  return qty
 }
 document.getElementById('insumo').addEventListener('change', sincUnidad)
 
@@ -246,7 +254,7 @@ async function registrar() {
   const desc = tipo === 'insumo' && document.getElementById('descontar').checked
   const body = { fecha: hoy(), tipo, producto, cantidad: qty, unidad, motivo, nota: document.getElementById('nota').value.trim(), registrado_por: quien, descontado: false }
   try {
-    if (desc) body.descontado = await descontar(producto, qty)
+    if (desc) body.descontado = await descontar(producto, aBase(producto, unidad, qty))
     const r = await fetch(SB + '/rest/v1/mermas', { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify(body) })
     if (!r.ok) throw new Error(await r.text())
     toast('✓ Merma registrada: ' + qty + ' ' + unidad + ' de ' + producto + (desc && !body.descontado ? ' (no se pudo descontar del inventario)' : ''))
@@ -279,7 +287,7 @@ function renderHist() {
 async function anular(id) {
   const m = rows.find(x => x.id === id); if (!m) return
   if (!confirm('¿Anular esta merma?' + (m.descontado ? ' Se regresará la cantidad al inventario.' : ''))) return
-  if (m.descontado) await descontar(m.producto, -m.cantidad)
+  if (m.descontado) await descontar(m.producto, -aBase(m.producto, m.unidad, Number(m.cantidad)))
   await fetch(SB + '/rest/v1/mermas?id=eq.' + id, { method: 'DELETE', headers: H })
   await cargar(); renderHist(); renderResumen(); toast('Merma anulada')
 }
