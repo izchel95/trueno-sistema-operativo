@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<script src="auth.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Actividad — Trueno</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0e0e0e; color: #f0ede8; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; padding-bottom: 60px; }
+header { padding: 12px 14px; border-bottom: 1px solid #1e1e1e; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: #0e0e0e; z-index: 5; }
+.menu-btn { padding: 6px 11px; border: 1px solid #3a352d; border-radius: 8px; color: #d9cbb2; font-size: 12px; text-decoration: none; }
+.logo-img { height: 20px; filter: invert(1); display: block; }
+.wrap { padding: 10px 14px; }
+.label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #7a7367; margin: 10px 0 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 6px 10px; border: 1px solid #2a2a2a; border-radius: 6px; background: #141414; color: #8a8478; font-size: 12px; cursor: pointer; }
+.chip.active { background: #d9cbb2; border-color: #d9cbb2; color: #0e0e0e; font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.stat { background: #141414; border: 1px solid #1e1e1e; border-radius: 6px; padding: 10px; }
+.stat-n { font-size: 20px; font-weight: 800; color: #d9cbb2; }
+.stat-l { font-size: 10px; color: #7a7367; margin-top: 2px; }
+.row { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #1a1a1a; align-items: flex-start; }
+.when { font-size: 11px; color: #7a7367; width: 74px; flex-shrink: 0; line-height: 1.3; }
+.main { flex: 1; min-width: 0; }
+.who { font-size: 13px; font-weight: 600; }
+.what { font-size: 12px; color: #8a8478; margin-top: 2px; word-break: break-word; }
+.tag { display: inline-block; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; background: #1a1814; color: #d9cbb2; margin-right: 6px; }
+.tag.bad { background: #2a1818; color: #d49a9a; }
+.empty { text-align: center; color: #444; padding: 40px 20px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="menu-btn" href="index.html">‹ Menú</a>
+  <img class="logo-img" src="logo-negro.png" alt="Trueno">
+  <div style="width:60px"></div>
+</header>
+<div class="wrap">
+  <div id="gate"></div>
+  <div id="main" style="display:none">
+    <div class="label">Persona</div><div class="chips" id="f-pers"></div>
+    <div class="label">Tipo</div><div class="chips" id="f-tipo"></div>
+    <div class="label">Periodo</div><div class="chips" id="f-rango"></div>
+    <div class="stats" id="stats"></div>
+    <div id="lista"></div>
+  </div>
+</div>
+
+<script>
+const SB = 'https://axxbsjbywivolwluzvrd.supabase.co'
+const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4eGJzamJ5d2l2b2x3bHV6dnJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MzYyMzAsImV4cCI6MjA5NzMxMjIzMH0.p5q_hMukrWhsVQDBVaMlFboGcD9WmIWo2gudgK0-Mfk'
+const H = { apikey: KEY, Authorization: 'Bearer ' + KEY }
+const ADMIN = 'Izchel'
+const TIPOS = [['todos', 'Todo'], ['ingreso', 'Ingresos'], ['movimiento', 'Movimientos'], ['pagina', 'Páginas'], ['intento fallido', 'Fallidos']]
+let rows = [], pers = 'todos', tipo = 'todos', rango = 1
+
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+const fmt = d => { const x = new Date(d); return x.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', timeZone: 'America/Mazatlan' }) + '<br>' + x.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Mazatlan' }) }
+
+function chips() {
+  const names = ['todos', ...new Set(rows.map(r => r.empleado))]
+  document.getElementById('f-pers').innerHTML = names.map(n => `<div class="chip${n === pers ? ' active' : ''}" onclick="pers='${esc(n)}';pintar()">${n === 'todos' ? 'Todos' : esc(n)}</div>`).join('')
+  document.getElementById('f-tipo').innerHTML = TIPOS.map(([v, l]) => `<div class="chip${v === tipo ? ' active' : ''}" onclick="tipo='${v}';pintar()">${l}</div>`).join('')
+  document.getElementById('f-rango').innerHTML = [[1, 'Hoy'], [7, '7 días'], [30, '30 días']].map(([d, l]) => `<div class="chip${d === rango ? ' active' : ''}" onclick="rango=${d};cargar()">${l}</div>`).join('')
+}
+
+function pintar() {
+  chips()
+  const l = rows.filter(r => (pers === 'todos' || r.empleado === pers) && (tipo === 'todos' || r.evento === tipo))
+  const cnt = e => rows.filter(r => r.evento === e && (pers === 'todos' || r.empleado === pers)).length
+  document.getElementById('stats').innerHTML =
+    `<div class="stat"><div class="stat-n">${cnt('ingreso')}</div><div class="stat-l">ingresos</div></div>
+     <div class="stat"><div class="stat-n">${cnt('movimiento')}</div><div class="stat-l">movimientos</div></div>
+     <div class="stat"><div class="stat-n">${cnt('intento fallido')}</div><div class="stat-l">PIN fallidos</div></div>`
+  document.getElementById('lista').innerHTML = l.length ? l.slice(0, 300).map(r =>
+    `<div class="row"><div class="when">${fmt(r.created_at)}</div><div class="main">
+      <div class="who">${esc(r.empleado)}</div>
+      <div class="what"><span class="tag${r.evento === 'intento fallido' ? ' bad' : ''}">${esc(r.evento)}</span>${esc(r.pagina)}${r.detalle ? ' · ' + esc(r.detalle) : ''}</div></div></div>`).join('')
+    : '<div class="empty">Sin actividad en este filtro</div>'
+}
+
+async function cargar() {
+  const desde = new Date(Date.now() - (rango - 1) * 864e5)
+  const d0 = new Date(desde.toLocaleDateString('en-CA', { timeZone: 'America/Mazatlan' }) + 'T00:00:00-07:00').toISOString()
+  try {
+    const r = await fetch(SB + '/rest/v1/activity_log?select=*&created_at=gte.' + d0 + '&order=created_at.desc&limit=1000', { headers: H })
+    const d = await r.json(); rows = Array.isArray(d) ? d : []
+  } catch { rows = [] }
+  pintar()
+}
+
+function init() {
+  const u = window.trUser && window.trUser()
+  if (!u) { setTimeout(init, 400); return }
+  if (u !== ADMIN) { document.getElementById('gate').innerHTML = '<div class="empty">Solo ' + ADMIN + ' puede ver la actividad.</div>'; return }
+  document.getElementById('main').style.display = ''
+  cargar()
+}
+init()
+</script>
+</body>
+</html>
