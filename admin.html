@@ -712,20 +712,20 @@ function setTab(i) {
 }
 
 // ── Asistencia ──────────────────────────────────────────────────────────────
-let asistFiltro = 'dia'
+let asistFiltro = 'semana'
 let asistPersona = 'todos'
 
 const TURNO_MAÑANA_CORTE = 14 * 60 + 30
 const TURNO_TARDE_CORTE  = 22 * 60 + 30
 
 function buildAsistFiltros() {
-  const personas = [['todos','Todos'], ['Jhocelin','Jhocelin'], ['Izchel','Izchel']]
+  const personas = [['todos','Todos'], ['Jhocelin','Jhocelin'], ['Izchel','Izchel'], ['Melanie','Melanie (ant.)'], ['Daniela','Daniela (ant.)'], ['Daniel','Daniel (ant.)']]
   document.getElementById('asist-persona-row').innerHTML = personas.map(([v,l]) =>
     `<button class="filter-btn${v==='todos'?' active':''}" onclick="setAsistPersona('${v}',this)">${l}</button>`
   ).join('')
-  const fechas = [['dia','Hoy'],['semana','7 días'],['mes','Este mes'],['anio','Este año']]
+  const fechas = [['dia','Hoy'],['semana','7 días'],['mes','Este mes'],['anio','Este año'],['todo','Todo el historial']]
   document.getElementById('asist-filter-row').innerHTML = fechas.map(([f,l]) =>
-    `<button class="filter-btn${f==='dia'?' active':''}" onclick="setAsistFiltro('${f}',this)">${l}</button>`
+    `<button class="filter-btn${f===asistFiltro?' active':''}" onclick="setAsistFiltro('${f}',this)">${l}</button>`
   ).join('')
 }
 
@@ -831,7 +831,7 @@ async function renderAsistencia() {
   // 1. Intentar nueva tabla attendance_records (sistema QR)
   try {
     var _h = { 'apikey': _adminSbKey, 'Authorization': 'Bearer ' + _adminSbKey }
-    const fetchAR = () => fetch(_adminSbUrl + '/rest/v1/attendance_records?select=server_time,event_type,flagged,employee_id,employees(name)&order=server_time.desc&limit=500', { headers: _h })
+    const fetchAR = () => fetch(_adminSbUrl + '/rest/v1/attendance_records?select=server_time,event_type,flagged,employee_id,employees(name)&order=server_time.desc&limit=5000', { headers: _h })
     var r = await fetchAR()
     var data = await r.json()
     if (Array.isArray(data) && data.length) {
