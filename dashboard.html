@@ -111,7 +111,7 @@ header { padding:18px 20px 14px; border-bottom:1px solid #1e1e1e; display:flex; 
 <!-- MAIN DASHBOARD -->
 <div id="main-screen">
   <header>
-    <a class="menu-btn" href="index.html">← Menú</a>
+    <a class="menu-btn" href="admin.html">← Administración</a>
     <a class="logo" href="index.html" style="text-decoration:none;color:inherit;">⚡ <span>Trueno</span></a>
     <span class="logout-btn" onclick="logout()">Salir</span>
   </header>
@@ -212,6 +212,23 @@ async function login() {
     document.getElementById('pwd-input').value = ''
   }
 }
+
+function adminSesionActiva() {
+  try {
+    if (sessionStorage.getItem('trueno_admin') !== '1') return false
+    return (Date.now() - parseInt(sessionStorage.getItem('trueno_admin_ts') || '0')) < 10 * 60 * 1000
+  } catch (e) { return false }
+}
+document.addEventListener('DOMContentLoaded', function () {
+  if (adminSesionActiva()) {
+    document.getElementById('login-screen').style.display = 'none'
+    document.getElementById('main-screen').style.display = 'block'
+    loadAll()
+  }
+})
+;['click','touchstart'].forEach(function (ev) {
+  document.addEventListener(ev, function () { try { if (sessionStorage.getItem('trueno_admin') === '1') sessionStorage.setItem('trueno_admin_ts', Date.now().toString()) } catch (e) {} })
+})
 
 function logout() {
   document.getElementById('main-screen').style.display = 'none'
