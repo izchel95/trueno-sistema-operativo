@@ -281,5 +281,9 @@ renderNav();
 loadDay();
 loadHistory();
 </script>
+<script>
+/* Mantener viva la sesión de Administración mientras se navega por sus subpáginas */
+(function(){var k=function(){try{if(sessionStorage.getItem('trueno_admin')==='1')sessionStorage.setItem('trueno_admin_ts',Date.now().toString())}catch(e){}};k();document.addEventListener('click',k);document.addEventListener('touchstart',k)})()
+</script>
 </body>
 </html>
