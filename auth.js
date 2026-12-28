@@ -133,13 +133,55 @@ window.__trHash = location.hash
         o.remove(); chip()
       } catch { err.textContent = 'Sin conexión, intenta de nuevo'; go.disabled = false }
     }
-    o.querySelector('#tr-forgot').onclick = async () => {
+    const rec = document.createElement('div')
+    rec.style.cssText = 'display:none;margin-top:14px;border-top:1px solid #2a2620;padding-top:14px'
+    rec.innerHTML =
+      '<div style="font-size:12px;color:#8a8478;margin-bottom:8px">Te mandamos un código al correo que registraste en Mi Portal.</div>' +
+      '<input id="tr-mail" type="email" placeholder="Tu correo" autocomplete="email" style="width:100%;background:#141414;border:1px solid #2a2620;border-radius:6px;color:#f0ede8;font-size:14px;padding:10px 12px;outline:none;margin-bottom:8px">' +
+      '<button id="tr-sendcode" style="width:100%;padding:9px;background:transparent;color:#d9cbb2;border:1px solid #3a352d;border-radius:8px;font-size:12px;cursor:pointer">Enviar código</button>' +
+      '<div id="tr-step2" style="display:none;margin-top:10px">' +
+      '<input id="tr-code" type="text" inputmode="numeric" placeholder="Código del correo" autocomplete="one-time-code" style="width:100%;background:#141414;border:1px solid #2a2620;border-radius:6px;color:#f0ede8;font-size:14px;padding:10px 12px;outline:none;margin-bottom:8px">' +
+      '<input id="tr-newpin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN nuevo (4 a 8 dígitos)" autocomplete="new-password" style="width:100%;background:#141414;border:1px solid #2a2620;border-radius:6px;color:#f0ede8;font-size:14px;padding:10px 12px;outline:none;margin-bottom:8px">' +
+      '<button id="tr-setpin" style="width:100%;padding:9px;background:#d9cbb2;color:#0e0e0e;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer">Cambiar PIN</button></div>' +
+      '<div id="tr-recmsg" style="font-size:12px;margin-top:8px;min-height:14px;color:#d9cbb2"></div>' +
+      '<div id="tr-askadmin" style="font-size:11px;color:#7a7367;text-align:center;margin-top:8px;cursor:pointer;text-decoration:underline">No tengo correo registrado: pedir a Izchel</div>'
+    o.querySelector('#tr-forgot').after(rec)
+    const msg = t => rec.querySelector('#tr-recmsg').textContent = t
+    o.querySelector('#tr-forgot').onclick = () => {
       if (!nombre) { err.style.color = '#d49a9a'; err.textContent = 'Primero elige tu nombre'; return }
+      err.textContent = ''; rec.style.display = rec.style.display === 'none' ? 'block' : 'none'
+    }
+    rec.querySelector('#tr-sendcode').onclick = async () => {
+      const email = rec.querySelector('#tr-mail').value.trim()
+      if (!/^\S+@\S+\.\S+$/.test(email)) return msg('Escribe un correo válido')
+      msg('Enviando...')
+      try {
+        const r = await _fetch(SB + '/auth/v1/otp', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email, create_user: true }) })
+        if (!r.ok) throw new Error()
+        rec.querySelector('#tr-step2').style.display = 'block'; msg('Código enviado. Revisa tu correo (y spam).')
+      } catch (e) { msg('No se pudo enviar. Intenta en unos minutos.') }
+    }
+    rec.querySelector('#tr-setpin').onclick = async () => {
+      const email = rec.querySelector('#tr-mail').value.trim(), token = rec.querySelector('#tr-code').value.trim(), np = rec.querySelector('#tr-newpin').value.trim()
+      if (!token) return msg('Escribe el código del correo')
+      if (!/^\d{4,8}$/.test(np)) return msg('El PIN debe tener de 4 a 8 dígitos')
+      msg('Verificando...')
+      try {
+        const v = await _fetch(SB + '/auth/v1/verify', { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'email', email, token }) })
+        const d = await v.json()
+        if (!v.ok || !d.access_token) return msg('Código incorrecto o vencido')
+        const r = await _fetch(SB + '/rest/v1/rpc/employee_reset_pin', { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + d.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_name: nombre, p_new_pin: np }) })
+        if (!r.ok) return msg('Ese correo no es el que registraste para ' + nombre + '. Pide a Izchel que te resetee el PIN.')
+        logEv('pin restablecido', 'por correo', nombre)
+        rec.style.display = 'none'; err.style.color = '#d9cbb2'; err.textContent = 'PIN actualizado. Ya puedes entrar.'
+      } catch (e) { msg('No se pudo. Intenta de nuevo.') }
+    }
+    rec.querySelector('#tr-askadmin').onclick = async () => {
       try {
         const r = await _fetch(SB + '/rest/v1/pin_reset_requests', { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ empleado: nombre }) })
         if (!r.ok) throw new Error()
-        err.style.color = '#d9cbb2'; err.textContent = 'Listo. Avisa a Izchel: te dará un PIN temporal.'
-      } catch (e) { err.style.color = '#d49a9a'; err.textContent = 'No se pudo enviar. Avisa a Izchel directamente.' }
+        msg('Listo. Avisa a Izchel: te dará un PIN temporal.')
+      } catch (e) { msg('No se pudo enviar. Avisa a Izchel directamente.') }
     }
     go.onclick = entrar
     pinEl.addEventListener('keydown', e => { if (e.key === 'Enter') entrar() })

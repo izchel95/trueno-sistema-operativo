@@ -248,6 +248,20 @@ header { background: #0e0e0e; padding: 18px 20px 0; position: sticky; top: 0; z-
       <div id="pin-error" class="login-error"></div>
       <button class="btn-submit" id="btn-pin" onclick="cambiarPin()">Guardar nuevo PIN</button>
     </div>
+    <div class="form-card" style="margin-top:12px">
+      <div class="form-title">Correo para recuperar mi PIN</div>
+      <div style="font-size:12px;color:#7a7367;margin-bottom:10px">Si olvidas tu PIN, te mandamos un código a este correo para crear uno nuevo, sin depender de nadie.</div>
+      <div class="form-row">
+        <label class="form-label">Mi correo</label>
+        <input class="form-input" type="email" id="rec-email" placeholder="correo@ejemplo.com" autocomplete="email">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Mi PIN actual (para confirmar)</label>
+        <input class="form-input" type="password" inputmode="numeric" maxlength="8" id="rec-pin" placeholder="••••" autocomplete="off">
+      </div>
+      <div id="rec-error" class="login-error"></div>
+      <button class="btn-submit" id="btn-rec" onclick="guardarCorreo()">Guardar correo</button>
+    </div>
     <div style="font-size:12px;color:#444;text-align:center;padding:12px">El PIN debe tener entre 4 y 8 dígitos</div>
   </div>
   <div class="panel" id="panel-3">
@@ -476,6 +490,33 @@ async function renderSolicitudes() {
   } catch {
     el.innerHTML = '<div class="empty">Error al cargar solicitudes</div>'
   }
+}
+
+async function guardarCorreo() {
+  const email = document.getElementById('rec-email').value.trim()
+  const pin = document.getElementById('rec-pin').value.trim()
+  const errEl = document.getElementById('rec-error')
+  errEl.classList.remove('show')
+  if (!/^\S+@\S+\.\S+$/.test(email)) { errEl.textContent = 'Escribe un correo válido'; errEl.classList.add('show'); return }
+  if (!pin) { errEl.textContent = 'Escribe tu PIN actual'; errEl.classList.add('show'); return }
+  const btn = document.getElementById('btn-rec')
+  btn.disabled = true; btn.textContent = 'Guardando...'
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/set_recovery_email', {
+      method: 'POST', headers: H,
+      body: JSON.stringify({ p_name: currentEmp.name, p_pin: pin, p_email: email })
+    })
+    const ok = await r.json()
+    if (ok === true) {
+      document.getElementById('rec-pin').value = ''
+      toast('✓ Correo guardado')
+    } else {
+      errEl.textContent = 'PIN incorrecto'; errEl.classList.add('show')
+    }
+  } catch {
+    errEl.textContent = 'Error de conexión'; errEl.classList.add('show')
+  }
+  btn.disabled = false; btn.textContent = 'Guardar correo'
 }
 
 async function cambiarPin() {
