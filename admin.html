@@ -410,7 +410,8 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
 
 <script>
 // ── Auth + sesión con expiración ──
-const CREDS = { user: 'izchelac', pass: 'IZ9595iz' }
+const CREDS = { user: 'izchelac', hash: '7682a44ab4120c8c8a110ebd1afa043e8179d7e41775d4cea3eaab544558cd02' }
+async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 const SESSION_MS = 10 * 60 * 1000  // 10 minutos
 
 function sessionValida() {
@@ -434,10 +435,10 @@ function mostrarLogin() {
   document.getElementById('l-error').classList.remove('show')
 }
 
-function intentarLogin() {
+async function intentarLogin() {
   const u = document.getElementById('l-user').value.trim()
   const p = document.getElementById('l-pass').value
-  if (u === CREDS.user && p === CREDS.pass) {
+  if (u === CREDS.user && await sha256hex(p) === CREDS.hash) {
     sessionStorage.setItem('trueno_admin', '1')
     sessionStorage.setItem('trueno_admin_ts', Date.now().toString())
     document.getElementById('login-screen').style.display = 'none'

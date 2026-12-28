@@ -725,7 +725,8 @@ const sb = createClient(
   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4eGJzamJ5d2l2b2x3bHV6dnJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MzYyMzAsImV4cCI6MjA5NzMxMjIzMH0.p5q_hMukrWhsVQDBVaMlFboGcD9WmIWo2gudgK0-Mfk'
 )
 const GAS = 'https://script.google.com/macros/s/AKfycbwbGhSNVMONmBvZaaZB0sY6uPAEQpm4NKoOdGZCVGGIYxAdLuZTZpRux6WKySbcO14x/exec'
-const ADMIN_PASS = 'IZ9595iz'
+const ADMIN_HASH = '7682a44ab4120c8c8a110ebd1afa043e8179d7e41775d4cea3eaab544558cd02'
+async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 const TG_TOKEN = '8765854864:AAEuMxt5p264TL3LPHbQI89S6uqqyIEnQd8'
 const TG_CHAT = '8309237078'
 function tg(msg) {
@@ -1478,8 +1479,8 @@ function openAdminLogin() {
   setTimeout(()=>document.getElementById('pin-input').focus(),200)
 }
 function closeAdminLogin() { document.getElementById('admin-login-overlay').classList.remove('open') }
-function checkPin() {
-  if (document.getElementById('pin-input').value===ADMIN_PASS) { closeAdminLogin(); openAdmin() }
+async function checkPin() {
+  if (await sha256hex(document.getElementById('pin-input').value)===ADMIN_HASH) { closeAdminLogin(); openAdmin() }
   else { document.getElementById('pin-error').style.display='block'; document.getElementById('pin-input').value=''; document.getElementById('pin-input').focus() }
 }
 function openAdmin() {

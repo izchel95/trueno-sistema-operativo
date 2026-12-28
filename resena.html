@@ -150,7 +150,8 @@ header { padding: 14px 20px; border-bottom: 1px solid #1e1e1e; display: flex; al
 
 <script>
 const K_URL = 'tc_resena_url'
-const PASS  = 'IZ9595iz'
+const PASS_HASH = '7682a44ab4120c8c8a110ebd1afa043e8179d7e41775d4cea3eaab544558cd02'
+async function sha256hex(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 
 function getUrl() { return localStorage.getItem(K_URL) || '' }
 
@@ -193,8 +194,8 @@ function closeCfg() {
   document.getElementById('cfg-overlay').classList.remove('open')
 }
 
-function cfgAuth() {
-  if (document.getElementById('cfg-pwd').value !== PASS) { alert('Contraseña incorrecta'); return }
+async function cfgAuth() {
+  if (await sha256hex(document.getElementById('cfg-pwd').value) !== PASS_HASH) { alert('Contraseña incorrecta'); return }
   document.getElementById('cfg-auth').style.display = 'none'
   document.getElementById('cfg-url').value = getUrl()
   document.getElementById('cfg-form').style.display = 'block'
