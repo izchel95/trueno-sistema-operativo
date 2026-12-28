@@ -316,6 +316,8 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
 
   <!-- ASISTENCIA -->
   <div class="panel" id="panel-3">
+    <div id="asist-activos"></div>
+    <div class="persona-header" style="border:none;padding:6px 0 2px"><div class="persona-nombre" style="font-size:13px;color:#7a7367;text-transform:uppercase;letter-spacing:2px">Historial</div></div>
     <div class="filter-row" id="asist-persona-row" style="margin-bottom:8px"></div>
     <div class="filter-row" id="asist-filter-row"></div>
     <div class="report-kpi" id="asist-kpi"></div>
@@ -871,6 +873,23 @@ async function renderAsistencia() {
   if (!todos.length) {
     try { todos = JSON.parse(localStorage.getItem('tc_asistencia') || '[]') } catch {}
   }
+  // Activos ahora: última marca de cada persona es una entrada de hoy
+  ;(function pintarActivos() {
+    const ultima = {}
+    todos.forEach(r => { if (!ultima[r.nombre] || new Date(r.ts) > new Date(ultima[r.nombre].ts)) ultima[r.nombre] = r })
+    const hoyStr = new Date().toDateString()
+    const act = Object.values(ultima).filter(r => r.tipo === 'entrada' && new Date(r.ts).toDateString() === hoyStr)
+    const el = document.getElementById('asist-activos')
+    if (!el) return
+    if (!act.length) { el.innerHTML = '<div class="asist-empty" style="padding:10px 0 14px;text-align:left;color:#7a7367">Nadie con turno abierto ahora</div>'; return }
+    el.innerHTML = '<div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#7a7367;margin:2px 0 8px">Activos ahora</div>' +
+      act.map(r => {
+        const min = Math.max(0, Math.round((Date.now() - new Date(r.ts)) / 60000))
+        return `<div class="turno-row" style="display:flex;justify-content:space-between;align-items:center;border-color:#d9cbb2">
+          <div><div style="font-size:14px;font-weight:700">${r.nombre}</div><div style="font-size:11px;color:#7a7367;margin-top:2px">Entró ${r.hora}</div></div>
+          <div style="font-size:15px;font-weight:700;color:#d9cbb2">${Math.floor(min/60)}h ${min%60}m</div></div>`
+      }).join('') + '<div style="height:10px"></div>'
+  })()
   // Filtrar por período y por persona seleccionada
   const filtradosFecha = filtrarAsist(todos)
   const filtrados = asistPersona === 'todos'
@@ -972,15 +991,16 @@ async function renderAsistencia() {
       })
     })
 
+    const abierto = (asistFiltro === 'dia' || asistFiltro === 'semana' || asistPersona !== 'todos')
     html += `<div class="persona-section">
-      <div class="persona-header">
+      <div class="persona-header" style="cursor:pointer" onclick="var b=this.nextElementSibling;b.style.display=b.style.display==='none'?'':'none'">
         <div class="persona-nombre">${nombre}</div>
         <div style="display:flex;align-items:center;gap:10px">
           <div class="persona-total-hrs">${totalStr}</div>
           ${penalidades ? `<span style="background:#2a0000;color:#ff4444;font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px">⚠ ${penalidades} sin salida</span>` : ''}
         </div>
       </div>
-      ${filas}
+      <div style="${abierto ? '' : 'display:none'}">${filas}</div>
     </div>`
   })
 
