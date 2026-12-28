@@ -1480,7 +1480,8 @@ function openAdminLogin() {
 }
 function closeAdminLogin() { document.getElementById('admin-login-overlay').classList.remove('open') }
 async function checkPin() {
-  if (await sha256hex(document.getElementById('pin-input').value)===ADMIN_HASH) { closeAdminLogin(); openAdmin() }
+  var _pw=document.getElementById('pin-input').value
+  if ((await trAdmin.login(_pw)).ok || await sha256hex(_pw)===ADMIN_HASH) { closeAdminLogin(); openAdmin() }
   else { document.getElementById('pin-error').style.display='block'; document.getElementById('pin-input').value=''; document.getElementById('pin-input').focus() }
 }
 function openAdmin() {

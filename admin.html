@@ -267,6 +267,16 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
     <input class="field-input" id="l-pass" type="password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')intentarLogin()">
     <button class="btn-login" onclick="intentarLogin()">Entrar</button>
     <div class="login-error" id="l-error">Usuario o contraseña incorrectos</div>
+    <div id="l-forgot" style="font-size:12px;color:#8a8478;text-align:center;margin-top:14px;cursor:pointer;text-decoration:underline" onclick="olvideContrasena()">¿Olvidaste tu contraseña?</div>
+    <div id="l-info" style="font-size:12px;color:#d9cbb2;text-align:center;margin-top:10px;display:none"></div>
+  </div>
+  <div class="login-card" id="recov-card" style="display:none;margin-top:12px">
+    <div class="login-title">Nueva contraseña</div>
+    <div class="login-desc">Escribe tu nueva contraseña de administración</div>
+    <input class="field-input" id="r-pass" type="password" autocomplete="new-password" placeholder="Nueva contraseña (mín. 8)">
+    <input class="field-input" id="r-pass2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" style="margin-top:8px">
+    <button class="btn-login" onclick="guardarNuevaContrasena()" style="margin-top:12px">Guardar</button>
+    <div class="login-error" id="r-error"></div>
   </div>
 </div>
 
@@ -292,6 +302,7 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
       <a class="tab" href="dashboard.html" style="text-decoration:none;color:inherit">📊 Resumen</a>
       <a class="tab" href="operacion.html" style="text-decoration:none;color:inherit">✅ Barra</a>
       <a class="tab" href="actividad.html" style="text-decoration:none;color:inherit">📋 Actividad</a>
+      <a class="tab" href="pins.html" style="text-decoration:none;color:inherit">🔑 PINs</a>
     </div>
   </header>
 
@@ -431,6 +442,7 @@ function refrescarSesion() {
 function mostrarLogin() {
   sessionStorage.removeItem('trueno_admin')
   sessionStorage.removeItem('trueno_admin_ts')
+  sessionStorage.removeItem('trueno_admin_token')
   document.getElementById('app').classList.remove('visible')
   document.getElementById('login-screen').style.display = 'flex'
   document.getElementById('l-pass').value = ''
@@ -441,7 +453,8 @@ function mostrarLogin() {
 async function intentarLogin() {
   const u = document.getElementById('l-user').value.trim()
   const p = document.getElementById('l-pass').value
-  if (u === CREDS.user && await sha256hex(p) === CREDS.hash) {
+  const viaAuth = (u === CREDS.user || u === trAdmin.email) ? await trAdmin.login(p) : { ok: false }
+  if (viaAuth.ok || (u === CREDS.user && await sha256hex(p) === CREDS.hash)) {
     sessionStorage.setItem('trueno_admin', '1')
     sessionStorage.setItem('trueno_admin_ts', Date.now().toString())
     document.getElementById('login-screen').style.display = 'none'
@@ -451,6 +464,27 @@ async function intentarLogin() {
     document.getElementById('l-error').classList.add('show')
     document.getElementById('l-pass').value = ''
   }
+}
+
+async function olvideContrasena() {
+  const info = document.getElementById('l-info')
+  info.style.display = 'block'; info.textContent = 'Enviando...'
+  const ok = await trAdmin.recover()
+  info.textContent = ok ? 'Te enviamos un link a ' + trAdmin.email.replace(/^(..).*(@.*)$/, '$1***$2') + '. Ábrelo desde este dispositivo.' : 'No se pudo enviar el correo. Intenta de nuevo en unos minutos.'
+}
+
+async function guardarNuevaContrasena() {
+  const a = document.getElementById('r-pass').value, b = document.getElementById('r-pass2').value
+  const err = document.getElementById('r-error')
+  err.classList.remove('show')
+  if (a.length < 8) { err.textContent = 'Mínimo 8 caracteres'; err.classList.add('show'); return }
+  if (a !== b) { err.textContent = 'No coinciden'; err.classList.add('show'); return }
+  const m = /access_token=([^&]+)/.exec(window.__trHash || '')
+  if (!m || !(await trAdmin.setPassword(m[1], a))) { err.textContent = 'El link venció. Pide uno nuevo desde "¿Olvidaste tu contraseña?"'; err.classList.add('show'); return }
+  history.replaceState(null, '', location.pathname)
+  window.__trHash = ''
+  document.getElementById('recov-card').style.display = 'none'
+  const info = document.getElementById('l-info'); info.style.display = 'block'; info.textContent = 'Contraseña actualizada. Ya puedes entrar.'
 }
 
 function cerrarSesion() {
@@ -465,6 +499,11 @@ document.addEventListener('touchstart', refrescarSesion)
 
 // Verificar sesión al cargar y al volver al tab
 document.addEventListener('DOMContentLoaded', () => {
+  if (/type=recovery/.test(window.__trHash || '') && /access_token=/.test(window.__trHash || '')) {
+    mostrarLogin()
+    document.getElementById('recov-card').style.display = 'block'
+    return
+  }
   if (sessionValida()) {
     refrescarSesion()
     document.getElementById('login-screen').style.display = 'none'

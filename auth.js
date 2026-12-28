@@ -1,5 +1,6 @@
 /* Acceso con PIN + bitácora de actividad (Trueno).
    Se incluye en el <head> de cada página. Lista de personas: editar PERSONAS. */
+window.__trHash = location.hash
 (function () {
   const SB = 'https://axxbsjbywivolwluzvrd.supabase.co'
   const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4eGJzamJ5d2l2b2x3bHV6dnJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MzYyMzAsImV4cCI6MjA5NzMxMjIzMH0.p5q_hMukrWhsVQDBVaMlFboGcD9WmIWo2gudgK0-Mfk'
@@ -25,6 +26,33 @@
       method: 'POST', headers: { ...H, Prefer: 'return=minimal' },
       body: JSON.stringify({ empleado: empleado || (sess && sess.name) || '?', evento, pagina: page, detalle: detalle || '' })
     }).catch(() => {})
+  }
+  const ADMIN_EMAIL = 'izchelac@hotmail.com'
+  const AH = { apikey: KEY, 'Content-Type': 'application/json' }
+  window.trAdmin = {
+    email: ADMIN_EMAIL,
+    async login(pass) {
+      try {
+        const r = await _fetch(SB + '/auth/v1/token?grant_type=password', { method: 'POST', headers: AH, body: JSON.stringify({ email: ADMIN_EMAIL, password: pass }) })
+        const d = await r.json()
+        if (r.ok && d.access_token) { try { sessionStorage.setItem('trueno_admin_token', d.access_token) } catch (e) {} return { ok: true, token: d.access_token } }
+      } catch (e) {}
+      return { ok: false }
+    },
+    async recover() {
+      const redirect = location.origin + location.pathname.replace(/[^/]*$/, '') + 'admin.html'
+      try {
+        const r = await _fetch(SB + '/auth/v1/recover?redirect_to=' + encodeURIComponent(redirect), { method: 'POST', headers: AH, body: JSON.stringify({ email: ADMIN_EMAIL }) })
+        return r.ok
+      } catch (e) { return false }
+    },
+    async setPassword(token, pass) {
+      try {
+        const r = await _fetch(SB + '/auth/v1/user', { method: 'PUT', headers: { ...AH, Authorization: 'Bearer ' + token }, body: JSON.stringify({ password: pass }) })
+        return r.ok
+      } catch (e) { return false }
+    },
+    token() { try { return sessionStorage.getItem('trueno_admin_token') } catch (e) { return null } }
   }
   window.trLog = d => logEv('movimiento', d)
   window.trUser = () => (sess ? sess.name : null)
@@ -68,6 +96,7 @@
       '<div id="tr-names" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>' +
       '<input id="tr-pin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" autocomplete="off" style="width:100%;background:#141414;border:1px solid #2a2620;border-radius:6px;color:#f0ede8;font-size:16px;padding:11px 12px;outline:none;letter-spacing:4px;margin-bottom:8px">' +
       '<div id="tr-err" style="color:#d49a9a;font-size:12px;min-height:16px;margin-bottom:6px"></div>' +
+      '<div id="tr-forgot" style="font-size:12px;color:#8a8478;text-align:center;margin-top:12px;cursor:pointer;text-decoration:underline">¿Olvidé mi PIN?</div>' +
       '<button id="tr-go" style="width:100%;padding:11px;background:#d9cbb2;color:#0e0e0e;border:none;border-radius:8px;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer">Entrar</button>' +
       '</div>'
     document.body.appendChild(o)
@@ -104,12 +133,20 @@
         o.remove(); chip()
       } catch { err.textContent = 'Sin conexión, intenta de nuevo'; go.disabled = false }
     }
+    o.querySelector('#tr-forgot').onclick = async () => {
+      if (!nombre) { err.style.color = '#d49a9a'; err.textContent = 'Primero elige tu nombre'; return }
+      try {
+        const r = await _fetch(SB + '/rest/v1/pin_reset_requests', { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ empleado: nombre }) })
+        if (!r.ok) throw new Error()
+        err.style.color = '#d9cbb2'; err.textContent = 'Listo. Avisa a Izchel: te dará un PIN temporal.'
+      } catch (e) { err.style.color = '#d49a9a'; err.textContent = 'No se pudo enviar. Avisa a Izchel directamente.' }
+    }
     go.onclick = entrar
     pinEl.addEventListener('keydown', e => { if (e.key === 'Enter') entrar() })
   }
 
   function init() {
-    if (sess) { chip(); logEv('pagina', '') } else overlay()
+    if (sess) { chip(); logEv('pagina', '') } else if (!/type=recovery/.test(window.__trHash || '')) overlay()
   }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init)
 })()

@@ -195,7 +195,8 @@ function closeCfg() {
 }
 
 async function cfgAuth() {
-  if (await sha256hex(document.getElementById('cfg-pwd').value) !== PASS_HASH) { alert('Contraseña incorrecta'); return }
+  var _pw=document.getElementById('cfg-pwd').value
+  if (!((await trAdmin.login(_pw)).ok) && await sha256hex(_pw) !== PASS_HASH) { alert('Contraseña incorrecta'); return }
   document.getElementById('cfg-auth').style.display = 'none'
   document.getElementById('cfg-url').value = getUrl()
   document.getElementById('cfg-form').style.display = 'block'
