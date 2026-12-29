@@ -1,6 +1,6 @@
 /* Acceso con PIN + bitácora de actividad (Trueno).
    Se incluye en el <head> de cada página. Lista de personas: editar PERSONAS. */
-window.__trHash = location.hash
+window.__trHash = location.hash;
 (function () {
   const SB = 'https://axxbsjbywivolwluzvrd.supabase.co'
   const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF4eGJzamJ5d2l2b2x3bHV6dnJkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3MzYyMzAsImV4cCI6MjA5NzMxMjIzMH0.p5q_hMukrWhsVQDBVaMlFboGcD9WmIWo2gudgK0-Mfk'
