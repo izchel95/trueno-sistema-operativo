@@ -388,7 +388,24 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
       <div id="hor-mes-label" style="font-size:14px;font-weight:700"></div>
       <button onclick="horMesDelta(1)" style="background:#141414;border:1px solid #222;border-radius:8px;color:#f0ede8;font-size:18px;width:36px;height:36px;cursor:pointer">›</button>
     </div>
-    <div id="hor-cal" style="margin-bottom:20px"></div>
+    <details style="margin-bottom:12px;background:#141414;border:1px solid #1e1e1e;border-radius:8px;padding:10px 12px">
+      <summary style="cursor:pointer;font-size:13px;font-weight:700">Asignar varios días</summary>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+        <select class="field-input" id="hb-emp" style="padding:8px"><option>Jhocelin</option><option>Izchel</option></select>
+        <select class="field-input" id="hb-shift" style="padding:8px"><option value="mañana">Mañana</option><option value="tarde">Tarde</option><option value="descanso">Descanso</option></select>
+        <input class="field-input" type="date" id="hb-desde" style="padding:8px">
+        <input class="field-input" type="date" id="hb-hasta" style="padding:8px">
+      </div>
+      <input class="field-input" id="hb-horas" placeholder="Horas (vacío = las de siempre, ej. 6:30 am – 1:30 pm)" style="padding:8px;margin-top:8px">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;font-size:12px">
+        <label><input type="checkbox" class="hb-dia" value="1" checked> Lun</label><label><input type="checkbox" class="hb-dia" value="2" checked> Mar</label><label><input type="checkbox" class="hb-dia" value="3" checked> Mié</label><label><input type="checkbox" class="hb-dia" value="4" checked> Jue</label><label><input type="checkbox" class="hb-dia" value="5" checked> Vie</label><label><input type="checkbox" class="hb-dia" value="6"> Sáb</label><label><input type="checkbox" class="hb-dia" value="0"> Dom</label>
+      </div>
+      <div style="display:flex;gap:8px"><button class="hor-save-btn" style="flex:1" onclick="aplicarRango(false)">Asignar</button><button class="hor-cancel-btn" style="flex:1" onclick="aplicarRango(true)">Quitar esos días</button></div>
+      <div id="hb-msg" style="font-size:12px;color:#cf6f6f;margin-top:6px"></div>
+    </details>
+    <div id="hor-cal" style="margin-bottom:14px"></div>
+    <div class="section-label">Detalle del mes</div>
+    <div id="hor-lista" style="margin-bottom:20px"></div>
     <div class="section-label" style="margin-top:8px">Solicitudes pendientes</div>
     <div id="hor-requests"></div>
   </div>
@@ -1581,7 +1598,14 @@ const SHIFT_HOURS  = { mañana:'6:30–14:30', tarde:'14:15–22:15', descanso:'
 const DIAS_SEMANA  = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
 const EMPLEADAS    = ['Jhocelin','Izchel']
 
-let horYear, horMonth, horEmpIds = {}, horDayData = {}, horAssigning = null
+let horYear, horMonth, horEmpIds = {}, horDayData = {}, horNotes = {}, horAssigning = null
+function f12(hm) { const [h,m] = hm.split(':').map(Number); return (h%12||12) + ':' + String(m).padStart(2,'0') + (h<12?' am':' pm') }
+function horasDefault(name, date, shift) {
+  if (shift === 'descanso') return 'Día libre'
+  if (shift === 'tarde') return '2:15 pm – 10:15 pm'
+  const hm = horarioMañana(name, date); return f12(hm.ini) + ' – ' + f12(hm.fin)
+}
+function horasDe(name, date, shift) { return (horNotes[date] && horNotes[date][name]) || horasDefault(name, date, shift) }
 
 async function renderHorarios() {
   if (!horYear) { const n = new Date(); horYear = n.getFullYear(); horMonth = n.getMonth() }
@@ -1599,15 +1623,17 @@ async function renderHorarios() {
   const hasta = `${horYear}-${String(horMonth+1).padStart(2,'0')}-31`
   const r = await fetch(_adminSbUrl + '/rest/v1/schedules?select=*,employees(name)&date=gte.' + desde + '&date=lte.' + hasta, { headers: HOR_SB_H })
   const schedRows = await r.json()
-  horDayData = {}
+  horDayData = {}; horNotes = {}
   if (Array.isArray(schedRows)) {
     schedRows.forEach(s => {
-      if (!horDayData[s.date]) horDayData[s.date] = {}
+      if (!horDayData[s.date]) { horDayData[s.date] = {}; horNotes[s.date] = {} }
       const name = s.employees?.name || ''
+      horNotes[s.date][name] = s.notes || ''
       horDayData[s.date][name] = s.shift_type
     })
   }
   renderCalendar()
+  renderListaHor()
   renderRequestsAdmin()
 }
 
@@ -1631,6 +1657,43 @@ function renderCalendar() {
   document.getElementById('hor-cal').innerHTML = `<div class="hor-grid">${html}</div>`
 }
 
+function renderListaHor() {
+  const el = document.getElementById('hor-lista')
+  if (!el) return
+  const dias = Object.keys(horDayData).sort()
+  if (!dias.length) { el.innerHTML = '<div class="empty" style="padding:14px 0">Sin turnos asignados este mes. Toca un día del calendario o usa "Asignar varios días".</div>'; return }
+  el.innerHTML = dias.map(date => {
+    const f = new Date(date + 'T12:00').toLocaleDateString('es-MX', { weekday:'short', day:'numeric', month:'short' })
+    const filas = Object.entries(horDayData[date]).map(([name, shift]) =>
+      `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:2px 0"><span><b>${name}</b> · ${SHIFT_LABELS[shift]}</span><span style="color:#7a7367">${horasDe(name, date, shift)}</span></div>`).join('')
+    return `<div class="turno-row" style="cursor:pointer" onclick="abrirHorModal('${date}')"><div style="font-size:11px;color:#d9cbb2;text-transform:capitalize;margin-bottom:3px">${f}</div>${filas}</div>`
+  }).join('')
+}
+
+async function aplicarRango(borrar) {
+  const name = document.getElementById('hb-emp').value, shift = document.getElementById('hb-shift').value
+  const d1 = document.getElementById('hb-desde').value, d2 = document.getElementById('hb-hasta').value
+  const horas = document.getElementById('hb-horas').value.trim()
+  const dias = [...document.querySelectorAll('.hb-dia:checked')].map(c => +c.value)
+  const msg = document.getElementById('hb-msg'); msg.textContent = ''
+  if (!d1 || !d2 || d2 < d1) { msg.textContent = 'Elige fechas válidas'; return }
+  const empId = horEmpIds[name]; if (!empId) { msg.textContent = 'No se encontró a ' + name; return }
+  const fechas = []
+  for (let d = new Date(d1 + 'T12:00'); d <= new Date(d2 + 'T12:00'); d.setDate(d.getDate() + 1)) {
+    if (dias.includes(d.getDay())) fechas.push(d.toISOString().slice(0,10))
+  }
+  if (!fechas.length) { msg.textContent = 'Ningún día coincide con lo marcado'; return }
+  if (!confirm((borrar ? 'Quitar' : 'Asignar') + ' ' + fechas.length + ' día(s) a ' + name + '?')) return
+  if (borrar) {
+    await fetch(_adminSbUrl + '/rest/v1/schedules?employee_id=eq.' + empId + '&date=in.(' + fechas.join(',') + ')', { method: 'DELETE', headers: HOR_SB_H })
+  } else {
+    const rows = fechas.map(date => ({ employee_id: empId, date, shift_type: shift, notes: horas || (shift === 'descanso' ? null : horasDefault(name, date, shift)) }))
+    await fetch(_adminSbUrl + '/rest/v1/schedules', { method: 'POST', headers: { ...HOR_SB_H, 'Prefer': 'resolution=merge-duplicates' }, body: JSON.stringify(rows) })
+  }
+  showToast('✓ ' + fechas.length + ' día(s) ' + (borrar ? 'quitados' : 'asignados'))
+  renderHorarios()
+}
+
 function horMesDelta(d) {
   horMonth += d
   if (horMonth > 11) { horMonth = 0; horYear++ }
@@ -1647,8 +1710,8 @@ function abrirHorModal(date) {
   document.getElementById('hor-modal-emps').innerHTML = EMPLEADAS.map(name => {
     const cur = shifts[name] || ''
     const btn = s => `<button class="hor-shift-btn${cur===s?' sel-'+s:''}" data-emp="${name}" data-shift="${s}" onclick="toggleHorShift(this)">${SHIFT_LABELS[s]}</button>`
-    const _hm = horarioMañana(name, date)
-    return `<div class="hor-emp-row"><div class="hor-emp-name">${name}<div style="font-size:10px;color:#7a7367;font-weight:400">Mañana ${_hm.ini}–${_hm.fin}</div></div><div class="hor-shift-btns">${btn('mañana')}${btn('tarde')}${btn('descanso')}</div></div>`
+    const nota = (horNotes[date] && horNotes[date][name]) || ''
+    return `<div class="hor-emp-row" style="flex-direction:column;align-items:stretch"><div style="display:flex;justify-content:space-between;align-items:center"><div class="hor-emp-name">${name}</div><button class="hor-shift-btn" style="color:#cf6f6f" onclick="quitarHorEmp('${name}')">Quitar</button></div><div class="hor-shift-btns" style="margin:6px 0">${btn('mañana')}${btn('tarde')}${btn('descanso')}</div><input class="field-input" id="hor-h-${name}" placeholder="Horas (ej. ${horasDefault(name, date, 'mañana')})" value="${nota}" style="padding:7px 10px;font-size:12px"></div>`
   }).join('')
   document.getElementById('hor-overlay').classList.add('open')
 }
@@ -1659,17 +1722,28 @@ function toggleHorShift(btn) {
   btn.className = 'hor-shift-btn sel-' + shift
 }
 
+function quitarHorEmp(name) {
+  document.querySelectorAll(`[data-emp="${name}"]`).forEach(b => b.className = 'hor-shift-btn')
+  const i = document.getElementById('hor-h-' + name); if (i) i.value = ''
+}
+
 function cerrarHorModal() { document.getElementById('hor-overlay').classList.remove('open') }
 
 async function guardarHorarios() {
   const date = horAssigning
-  const rows = []
+  const rows = [], elegidos = new Set()
   document.querySelectorAll('.hor-shift-btn[class*="sel-"]').forEach(btn => {
     const name = btn.dataset.emp, shift = btn.dataset.shift
     const empId = horEmpIds[name]
-    if (empId) rows.push({ employee_id: empId, date, shift_type: shift })
+    elegidos.add(name)
+    const manual = (document.getElementById('hor-h-' + name)?.value || '').trim()
+    if (empId) rows.push({ employee_id: empId, date, shift_type: shift, notes: manual || (shift === 'descanso' ? null : horasDefault(name, date, shift)) })
   })
-  if (!rows.length) { cerrarHorModal(); return }
+  for (const name of Object.keys(horDayData[date] || {})) {
+    if (!elegidos.has(name) && horEmpIds[name])
+      await fetch(_adminSbUrl + '/rest/v1/schedules?employee_id=eq.' + horEmpIds[name] + '&date=eq.' + date, { method: 'DELETE', headers: HOR_SB_H })
+  }
+  if (!rows.length) { cerrarHorModal(); renderHorarios(); showToast('✓ Horario guardado'); return }
   await fetch(_adminSbUrl + '/rest/v1/schedules', {
     method: 'POST',
     headers: { ...HOR_SB_H, 'Prefer': 'resolution=merge-duplicates' },
