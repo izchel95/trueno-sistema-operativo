@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <script src="auth.js?v=3"></script>
+<script src="insumos-extra.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Lista de Compras — Trueno ⚡</title>
@@ -127,6 +128,7 @@ const INSUMOS = [
   ['Galletas Oreo','Galletas','paq',2,0],
   ['Galleta de decoración','Galletas','paq',1,0],
 ]
+if (window.trExtras) trExtras.apply(INSUMOS)
 
 const K_INV   = 'tc_inv_stock'
 const K_CHECK = 'tc_compras_checked'

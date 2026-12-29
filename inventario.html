@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <script src="auth.js?v=3"></script>
+<script src="insumos-extra.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Inventario — Trueno ⚡</title>
@@ -91,7 +92,27 @@ header { background: #0e0e0e; padding: 20px 20px 0; position: sticky; top: 0; z-
   <div class="form-field">
     <label>Producto</label>
     <input class="form-input" type="search" id="entrada-buscar" placeholder="Escribe para buscar..." autocomplete="off" oninput="filtrarProductos()" style="margin-bottom:8px">
-    <select class="form-select" id="entrada-prod"></select>
+    <select class="form-select" id="entrada-prod" onchange="onProdChange()"></select>
+    <div style="margin-top:8px"><a href="#" onclick="abrirNuevo();return false" style="font-size:12px;color:#d9cbb2">+ Agregar un producto nuevo a la lista</a></div>
+  </div>
+  <div id="cafe-box" style="display:none;border:1px solid #2a2620;border-radius:8px;padding:10px 12px;margin-bottom:12px">
+    <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#7a7367;margin-bottom:8px">Datos del café</div>
+    <div class="form-field"><label>¿Para qué es?</label>
+      <select class="form-select" id="cafe-uso"><option value="">— elige —</option><option>Tolva</option><option>Filtrado</option></select></div>
+    <div class="form-field"><label>Origen (cafetería y/o finca)</label><input class="form-input" type="text" id="cafe-origen" placeholder="Ej: Finca La Esperanza, Chiapas"></div>
+    <div class="form-field"><label>Variedad</label><input class="form-input" type="text" id="cafe-variedad" placeholder="Ej: Caturra, Geisha, Typica"></div>
+    <div class="form-field"><label>Proceso</label>
+      <select class="form-select" id="cafe-proceso"><option value="">— elige —</option><option>Lavado</option><option>Natural</option><option>Honey</option><option>Anaeróbico</option><option>Otro</option></select></div>
+  </div>
+  <div id="nuevo-box" style="display:none;border:1px solid #d9cbb2;border-radius:8px;padding:10px 12px;margin-bottom:12px">
+    <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#d9cbb2;margin-bottom:8px">Producto nuevo</div>
+    <div class="form-field"><label>Nombre</label><input class="form-input" type="text" id="nuevo-nombre" placeholder="Ej: Leche de coco"></div>
+    <div class="form-field"><label>Categoría</label>
+      <select class="form-select" id="nuevo-cat"></select></div>
+    <div class="form-field"><label>Unidad</label>
+      <select class="form-select" id="nuevo-unidad"><option>kg</option><option>L</option><option>pza</option><option>paq</option><option>bot</option><option>g</option></select></div>
+    <div class="form-field"><label>Mínimo antes de avisar que se acaba</label><input class="form-input" type="number" id="nuevo-min" min="0" step="any" value="1"></div>
+    <div style="display:flex;gap:8px"><button class="btn-submit" style="flex:1" onclick="guardarNuevo()">Agregar a la lista</button><button class="btn-submit" style="flex:1;background:transparent;color:#d9cbb2;border:1px solid #3a352d" onclick="document.getElementById('nuevo-box').style.display='none'">Cancelar</button></div>
   </div>
   <div class="form-field">
     <label>Cantidad que entró</label>
@@ -164,6 +185,7 @@ const INSUMOS = [
   ['Galletas Oreo','Galletas','paq',2,0],
   ['Galleta de decoración','Galletas','paq',1,0],
 ]
+if (window.trExtras) trExtras.apply(INSUMOS)
 
 const K_INV = 'tc_inv_stock'
 const K_HIST = 'tc_inv_hist'
@@ -213,7 +235,9 @@ function checkCriticalAlert() {
 async function load() {
   try { stock = JSON.parse(localStorage.getItem(K_INV)||'{}') } catch { stock={} }
   try { historial = JSON.parse(localStorage.getItem(K_HIST)||'[]') } catch { historial=[] }
+  await (window.trExtras ? trExtras.sync(INSUMOS) : 0)
   INSUMOS.forEach((ins,i) => { if (stock[i]===undefined) stock[i]=ins[4] })
+  filtrarProductos()
   // Cargar desde Supabase (prevalece sobre localStorage)
   try {
     const r = await fetch(_SB_URL + '/rest/v1/inventario_stock?select=nombre,cantidad', { headers: _SB_H })
@@ -290,6 +314,37 @@ function filtrarProductos() {
     ? lista.map(x=>`<option value="${x.i}">${x.ins[0]} (${x.ins[1]})</option>`).join('')
     : '<option value="">Sin resultados</option>'
   sel.size = q && lista.length > 1 ? Math.min(lista.length, 6) : 0
+  if (lista.length) sel.selectedIndex = 0
+  onProdChange()
+}
+
+function onProdChange() {
+  const idx = parseInt(document.getElementById('entrada-prod').value)
+  const esCafe = !isNaN(idx) && INSUMOS[idx] && INSUMOS[idx][1] === 'Café'
+  document.getElementById('cafe-box').style.display = esCafe ? 'block' : 'none'
+}
+
+function abrirNuevo() {
+  const cats = [...new Set(INSUMOS.map(i => i[1]).concat(['Café','Lácteos','Polvos','Concentrados','Jarabes','Especias','Frescos','Bebidas','Galletas','Insumos']))]
+  document.getElementById('nuevo-cat').innerHTML = cats.map(c => `<option>${c}</option>`).join('')
+  document.getElementById('nuevo-box').style.display = 'block'
+  document.getElementById('nuevo-nombre').value = document.getElementById('entrada-buscar').value
+  document.getElementById('nuevo-nombre').focus()
+}
+
+async function guardarNuevo() {
+  const nombre = document.getElementById('nuevo-nombre').value.trim()
+  if (!nombre) { showToast('Escribe el nombre'); return }
+  if (INSUMOS.some(i => _norm(i[0]) === _norm(nombre))) { showToast('Ese producto ya existe'); return }
+  const item = { nombre, categoria: document.getElementById('nuevo-cat').value, unidad: document.getElementById('nuevo-unidad').value, minimo: parseFloat(document.getElementById('nuevo-min').value) || 0 }
+  const idx = await trExtras.add(INSUMOS, item)
+  stock[idx] = 0
+  save()
+  document.getElementById('nuevo-box').style.display = 'none'
+  document.getElementById('entrada-buscar').value = nombre
+  filtrarProductos()
+  renderAlertas()
+  showToast('✓ ' + nombre + ' agregado')
 }
 
 function populateEntradaSelect() { filtrarProductos() }
@@ -311,16 +366,34 @@ function _flushInvTelegram() {
 }
 
 function registrarEntrada() {
-  const idx = parseInt(document.getElementById('entrada-prod').value)
+  let idx = parseInt(document.getElementById('entrada-prod').value)
   if (isNaN(idx)) { showToast('Elige un producto'); return }
   const qty = parseFloat(document.getElementById('entrada-qty').value)
   const notas = document.getElementById('entrada-notas').value.trim()
   if (!qty||qty<=0) { showToast('Ingresa una cantidad válida'); return }
+  let notasFin = notas
+  if (INSUMOS[idx][1] === 'Café') {
+    const uso = document.getElementById('cafe-uso').value
+    const origen = document.getElementById('cafe-origen').value.trim()
+    const variedad = document.getElementById('cafe-variedad').value.trim()
+    const proceso = document.getElementById('cafe-proceso').value
+    if (!uso) { showToast('Elige si es para tolva o filtrado'); return }
+    if (!origen || !variedad || !proceso) { showToast('Falta origen, variedad o proceso'); return }
+    const nombreCafe = `Café · ${origen} · ${variedad} · ${proceso} (${uso})`
+    let j = INSUMOS.findIndex(i => i[0] === nombreCafe)
+    if (j === -1) {
+      trExtras.add(INSUMOS, { nombre: nombreCafe, categoria: 'Café', unidad: INSUMOS[idx][2], minimo: INSUMOS[idx][3] || 1 })
+      j = INSUMOS.findIndex(i => i[0] === nombreCafe)
+      stock[j] = 0
+    }
+    idx = j
+    notasFin = ('Café para ' + uso.toLowerCase() + (notas ? ' · ' + notas : ''))
+  }
   const ins = INSUMOS[idx]
   stock[idx] = (stock[idx]||0) + qty
   const _fecha = new Date().toLocaleDateString('es-MX')
   const _hora  = new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})
-  const entry = { nombre:ins[0], unit:ins[2], delta:qty, notas, fecha: _fecha }
+  const entry = { nombre:ins[0], unit:ins[2], delta:qty, notas: notasFin, fecha: _fecha }
   historial.push(entry)
   save()
   pushHistorialToCloud(entry)
@@ -338,6 +411,8 @@ function registrarEntrada() {
 
   document.getElementById('entrada-qty').value = ''
   document.getElementById('entrada-notas').value = ''
+  ;['cafe-uso','cafe-origen','cafe-variedad','cafe-proceso'].forEach(id => document.getElementById(id).value = '')
+  filtrarProductos(); renderAlertas()
   showToast(`✓ +${qty} ${ins[2]} de ${ins[0]}`)
 }
 
