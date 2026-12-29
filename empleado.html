@@ -280,6 +280,10 @@ const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsIn
 const H = { 'apikey': SB_ANON, 'Authorization': 'Bearer ' + SB_ANON, 'Content-Type': 'application/json' }
 
 const SHIFT_LABELS = { mañana: 'Mañana', tarde: 'Tarde', descanso: 'Descanso' }
+function horarioMañana(nombre, fecha) {
+  if (nombre === 'Jhocelin' && String(fecha).slice(0,10) >= '2027-01-05') return '6:30 – 13:30'
+  return '6:30 – 14:30'
+}
 const SHIFT_HOURS  = { mañana: '6:30 – 14:30', tarde: '14:15 – 22:15', descanso: 'Día libre' }
 
 let currentEmp = null
@@ -456,7 +460,7 @@ async function drawHorCal() {
       const s = map[key]
       const isToday = key === todayStr
       const chip = s
-        ? `<span class="hor-emp-chip chip-${s.shift_type}">${LBL[s.shift_type]||s.shift_type}</span>${s.notes ? `<span style="font-size:8px;color:#555;display:block;margin-top:1px">${s.notes}</span>` : ''}`
+        ? `<span class="hor-emp-chip chip-${s.shift_type}">${LBL[s.shift_type]||s.shift_type}</span>${s.shift_type==='mañana' ? `<span style="font-size:8px;color:#7a7367;display:block;margin-top:1px">${horarioMañana(currentEmp.name,key).replace(/ /g,'')}</span>` : ''}${s.notes ? `<span style="font-size:8px;color:#555;display:block;margin-top:1px">${s.notes}</span>` : ''}`
         : ''
       html += `<div class="hor-cell${isToday?' today':''}">
         <div class="hor-day-num">${day}</div>${chip}

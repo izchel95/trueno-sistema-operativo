@@ -757,6 +757,12 @@ function setTab(i) {
 let asistFiltro = 'semana'
 let asistPersona = 'todos'
 
+// Horario de turno mañana por persona y fecha (minutos desde medianoche)
+function horarioMañana(nombre, fecha) {
+  // Jhocelin: 6:30–14:30; desde el 5 de enero de 2027: 6:30–13:30
+  if (nombre === 'Jhocelin' && String(fecha).slice(0,10) >= '2027-01-05') return { ini: '6:30', fin: '13:30', finMin: 13*60+30 }
+  return { ini: '6:30', fin: '14:30', finMin: 14*60+30 }
+}
 const TURNO_MAÑANA_CORTE = 14 * 60 + 30
 const TURNO_TARDE_CORTE  = 22 * 60 + 30
 
@@ -815,11 +821,11 @@ function calcHoras(entradaTs, salidaTs) {
   return { h, m, total: ms / 3600000 }
 }
 
-function turnoTag(salidaTs) {
+function turnoTag(salidaTs, nombre) {
   if (!salidaTs) return ''
   const d = new Date(salidaTs)
   const min = d.getHours() * 60 + d.getMinutes()
-  if (min <= TURNO_MAÑANA_CORTE + 60) return 'Turno mañana · corte 2:30 pm'
+  if (min <= TURNO_MAÑANA_CORTE + 60) { const hm = horarioMañana(nombre, d.toISOString()); return 'Turno mañana · corte ' + (hm.finMin === 810 ? '1:30' : '2:30') + ' pm' }
   return 'Turno tarde · corte 10:30 pm'
 }
 
@@ -829,7 +835,7 @@ async function autoCloseExpiredShifts(rawData) {
   rawData.forEach(rec => {
     const dateKey = new Date(rec.server_time).toDateString()
     const key = rec.employee_id + '_' + dateKey
-    if (!byEmpDay[key]) byEmpDay[key] = { empId: rec.employee_id, hasCheckOut: false, lastCheckIn: null }
+    if (!byEmpDay[key]) byEmpDay[key] = { empId: rec.employee_id, name: rec.employees?.name || '', hasCheckOut: false, lastCheckIn: null }
     if (rec.event_type === 'check_out') byEmpDay[key].hasCheckOut = true
     if (rec.event_type === 'check_in') byEmpDay[key].lastCheckIn = rec
   })
@@ -840,7 +846,8 @@ async function autoCloseExpiredShifts(rawData) {
     const checkInTime = new Date(day.lastCheckIn.server_time)
     const isMorning = checkInTime.getHours() < 12
     const cutoff = new Date(checkInTime)
-    cutoff.setHours(isMorning ? 14 : 22, 30, 0, 0)
+    const _m = horarioMañana(day.name, checkInTime.toISOString()).finMin
+    cutoff.setHours(isMorning ? Math.floor(_m/60) : 22, isMorning ? _m%60 : 30, 0, 0)
     if (now > cutoff) {
       await fetch(_adminSbUrl + '/rest/v1/attendance_records', {
         method: 'POST', headers: _ah,
@@ -1026,7 +1033,7 @@ async function renderAsistencia() {
             ${salidaEl}
             <span class="t-horas ${hrsClass}">${hrsStr}</span>
           </div>
-          ${p.salida ? `<div class="turno-tag">${turnoTag(p.salida.ts)}${p.salida.flagged ? ' · <span style="color:#ff4444">salida automática</span>' : ''}</div>` : ''}
+          ${p.salida ? `<div class="turno-tag">${turnoTag(p.salida.ts, nombre)}${p.salida.flagged ? ' · <span style="color:#ff4444">salida automática</span>' : ''}</div>` : ''}
         </div>`
       })
     })
@@ -1640,7 +1647,8 @@ function abrirHorModal(date) {
   document.getElementById('hor-modal-emps').innerHTML = EMPLEADAS.map(name => {
     const cur = shifts[name] || ''
     const btn = s => `<button class="hor-shift-btn${cur===s?' sel-'+s:''}" data-emp="${name}" data-shift="${s}" onclick="toggleHorShift(this)">${SHIFT_LABELS[s]}</button>`
-    return `<div class="hor-emp-row"><div class="hor-emp-name">${name}</div><div class="hor-shift-btns">${btn('mañana')}${btn('tarde')}${btn('descanso')}</div></div>`
+    const _hm = horarioMañana(name, date)
+    return `<div class="hor-emp-row"><div class="hor-emp-name">${name}<div style="font-size:10px;color:#7a7367;font-weight:400">Mañana ${_hm.ini}–${_hm.fin}</div></div><div class="hor-shift-btns">${btn('mañana')}${btn('tarde')}${btn('descanso')}</div></div>`
   }).join('')
   document.getElementById('hor-overlay').classList.add('open')
 }
